@@ -408,3 +408,90 @@
   background: #0D1B2A; color: var(--ink); font: inherit; font-size: var(--text-base);
   line-height: 1.5; border: var(--line); border-radius: var(--r-chap); padding: var(--s3);
 }
+
+/* --------------------------------------------------------------------------
+   8장 숙제 도우미
+   새 색·새 그림자 단계를 만들지 않는다. T11 은 --shadow-hard 하나뿐이다.
+   -------------------------------------------------------------------------- */
+
+/* 과목 타일 — 그림이 주인공이다. 글자는 받침 */
+[data-skin="game"] .tiles {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2);
+}
+[data-skin="game"] .tile {
+  display: grid; justify-items: center; gap: var(--s1);
+  padding: var(--s2) var(--s1) var(--s3);
+  background: #0D1B2A; color: var(--ink); font: inherit;
+  border: var(--line); border-radius: var(--r-chap);
+  box-shadow: var(--shadow-hard); cursor: pointer;
+}
+[data-skin="game"] .tile.is-on { background: var(--accent); color: #0D1B2A; }
+[data-skin="game"] .tile__art {
+  width: 100%; aspect-ratio: 1 / 1; display: grid; place-items: center;
+}
+/* 피사체는 타일의 70% — T11 imagery 명시값 */
+[data-skin="game"] .tile__art svg { width: 70%; height: 70%; display: block; }
+[data-skin="game"] .tile__t {
+  font-size: var(--text-meta); font-weight: 700; line-height: 1.25; text-align: center;
+}
+
+/* 걸음 블록 — 누르면 터진다 */
+[data-skin="game"] .blks { display: grid; gap: var(--s2); }
+[data-skin="game"] .blk {
+  display: grid; grid-template-columns: 34px 1fr; gap: var(--s3); align-items: start;
+  width: 100%; text-align: left; padding: var(--s3);
+  background: #122A44; color: var(--ink); font: inherit;
+  border: var(--line); border-radius: var(--r-chap);
+  box-shadow: var(--shadow-hard); cursor: pointer;
+}
+[data-skin="game"] .blk__n {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  background: var(--accent); color: #0D1B2A; font-weight: 800;
+  border: 2px solid #071320; border-radius: var(--r-badge);
+}
+[data-skin="game"] .blk__t { font-size: var(--text-base); line-height: 1.5; font-weight: 600; }
+/* span 으로 넣으므로 display:block 을 줘야 줄이 바뀌고 margin 이 먹는다 */
+[data-skin="game"] .blk__t,
+[data-skin="game"] .blk__tip,
+[data-skin="game"] .blk__ex { display: block; }
+[data-skin="game"] .blk__tip,
+[data-skin="game"] .blk__ex {
+  font-size: var(--text-meta); color: var(--muted); line-height: 1.5; margin-top: var(--s2);
+}
+[data-skin="game"] .blk__ex { color: var(--accent); }
+[data-skin="game"] .blk.is-done {
+  background: #0D1B2A; box-shadow: none; cursor: default;
+}
+[data-skin="game"] .blk.is-done .blk__t { text-decoration: line-through; color: var(--muted); }
+[data-skin="game"] .blk.is-done .blk__n { background: #16324F; color: var(--muted); }
+
+/* 책상 — 걸음을 다 끝내면 불이 켜진다 */
+[data-skin="game"] .desk {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  justify-items: center; align-items: center; gap: var(--s2);
+  background: #122A44; border: var(--line); border-radius: var(--r-chap);
+  box-shadow: var(--shadow-hard); padding: var(--s3);
+}
+[data-skin="game"] .desk .scene { display: block; width: 100%; max-width: 150px; }
+[data-skin="game"] .desk svg { width: 100%; height: auto; display: block; }
+
+/* 기술 카드 */
+[data-skin="game"] .cards { display: grid; gap: var(--s2); }
+[data-skin="game"] .card8 {
+  display: grid; gap: var(--s1); padding: var(--s3);
+  background: #16324F; border: var(--line); border-radius: var(--r-chap);
+  box-shadow: var(--shadow-hard);
+}
+[data-skin="game"] .card8--off { background: #0D1B2A; box-shadow: none; opacity: .62; }
+[data-skin="game"] .card8__t {
+  font-family: var(--font-display); font-size: var(--text-base); font-weight: 800;
+}
+[data-skin="game"] .card8__t b { color: var(--accent); font-weight: 800; }
+[data-skin="game"] .card8__w { font-size: var(--text-meta); color: var(--muted); line-height: 1.5; }
+
+/* 오늘 한 일 기록 */
+[data-skin="game"] .rec { display: grid; gap: var(--s1); }
+[data-skin="game"] .rec li {
+  font-size: var(--text-meta); color: var(--muted); line-height: 1.6;
+  padding-left: var(--s3); border-left: 3px solid #16324F;
+}

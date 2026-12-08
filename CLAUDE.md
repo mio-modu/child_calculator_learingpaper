@@ -13,7 +13,7 @@
 ```bash
 node server/server.js &
 LIMIT_GLOBAL_DAILY=0 PORT=8788 node server/server.js &
-node tools/verify.js        # 완료 기준 → 20/20 이어야 한다
+node tools/verify.js        # 완료 기준 + 8장 → 26/26 이어야 한다
 node tools/design-check.js  # 유형 구도·깊이 → 21/21 이어야 한다
 python3 tools/contrast.py   # 대비 4.5
 node tools/check-stems.js   # 6장 어미
@@ -26,7 +26,7 @@ node tools/check-stems.js   # 6장 어미
 | | 왜 |
 | --- | --- |
 | 클라이언트 코드에 API 키를 넣는다 | 키는 `server/lib/model.js` 의 환경변수에만 있다 |
-| 1~5장·7장에서 외부 AI를 부른다 | `verify.js` 7.2 가 호출 0회를 검사한다 |
+| 1~5장·7장·8장에서 외부 AI를 부른다 | `verify.js` 7.2·11.5 가 호출 0회를 검사한다 |
 | 자유 입력을 무한으로 준다 | 50회 한도, 남은 횟수 상시 표시 |
 | 평소 학습에 시간 제한을 건다 | 타이머는 `screens/boss.js` 한 파일에만 있다 |
 | 오답에 벌을 준다 | 점수 차감·생명·되돌리기 없음 |
@@ -48,6 +48,21 @@ node tools/check-stems.js   # 6장 어미
 - 조수 이름은 콘텐츠에 `{name}` 으로 적는다. `UI.fmt()` 가 한 번에 바꾼다
 - 색은 `web/styles/tokens.css` 의 변수로만 쓴다. 하드코딩한 색을 새로 만들지 않는다
 - 새 그림자 단계를 만들지 않는다. T11 은 `--shadow-hard` 하나, T19 는 `--shadow-screen` 하나다
+
+## 8장(숙제 도우미)을 고칠 때
+
+8장만 다른 점이 여럿이다. 고치기 전에 이 셋을 깨지 않는지 본다.
+
+- **반복하는 장이다.** `chapters.js` 의 `repeat: true`. 깨고 끝나지 않는다
+- **성장이 스탯이 아니라 기술이다.** 7장에서 상태값 네 개가 4/4 로 찬다.
+  다섯 번째 상태값을 만들지 않는다 — T11 의 네 칸 대칭이 깨진다.
+  대신 `growth.js` 의 `EXTRA` 가 쓴 횟수로 열린다. 확률이 없다
+- **기술이 열리면 칸이 실제로 생긴다.** `EXTRA[].gives` 가 그 칸 이름이다.
+  설명만 늘리고 화면이 그대로면 그건 성장이 아니다. `verify.js` 11.3 이 칸 수를 센다
+- 걸음은 `ch8-homework.js` 의 표에서만 나온다. **외부 호출 0회**
+- **자유 입력 칸을 만들지 않는다.** 고르는 칸뿐이라 서버로 보낼 글이 없다.
+  `verify.js` 11.6 이 `textarea`·`input`·`contenteditable` 개수 0 을 검사한다
+- 걸음 문장에 숙제의 **답**을 쓰지 않는다. 전부 "무엇을 해 봐"다
 
 ## 화면을 더할 때
 

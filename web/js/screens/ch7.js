@@ -339,7 +339,7 @@
         onclick: function () {
           savePlan(); State.ch7Done();
           var r = State.clearChapter(CH);
-          if (r.first) App.go('levelup', { ch: CH, result: r });
+          if (r.first) App.go('levelup', { ch: CH, res: r });
           else App.go('home');
         }
       }, ['다 했어'])

@@ -39,11 +39,12 @@
 
     doc.appendChild(el('div', { class: 'bubbles' }, [
       el('p', { class: 'bubble', text: '보호자께 드리는 안내예요.' }),
-      el('p', { class: 'bubble bubble--gold', text: '묻지 않는 것부터 적었어요.' })
+      el('p', { class: 'bubble bubble--gold', text: '숙제를 대신 해 주지 않아요.' })
     ]));
 
     doc.appendChild(el('h2', { text: '무엇을 하는 앱인가요' }));
-    doc.appendChild(el('p', { text: '아이가 AI에 대해 배울수록 화면 속 조수가 할 수 있는 일이 늘어나는 학습 게임입니다. 마지막에는 조수와 함께 앱 기획서 한 장을 완성합니다. 초등 4~6학년이 혼자서 할 수 있도록 만들었습니다.' }));
+    doc.appendChild(el('p', { text: '아이가 AI에 대해 배울수록 화면 속 조수가 할 수 있는 일이 늘어나는 학습 게임입니다. 7장에서는 조수와 함께 앱 기획서 한 장을 완성하고, 8장에서는 그 동안 배운 것으로 오늘의 숙제를 걸음으로 쪼갭니다. 초등 4~6학년이 혼자서 할 수 있도록 만들었습니다.' }));
+    doc.appendChild(el('p', { text: '8장 숙제 도우미는 숙제를 대신 해 주지 않습니다. 답을 주지 않고 다음 한 걸음만 알려 줍니다. 쓸 때마다 "쪼개서 묻기", "조건 붙이기", "받은 것을 내 말로 바꿔 확인하기" 같은 방법이 하나씩 열립니다.' }));
     doc.appendChild(el('p', { text: '시험이나 등급을 매기지 않습니다. 틀린 문제에 벌을 주지 않고, 조수가 한 줄로 이유를 설명하고 넘어갑니다.' }));
 
     doc.appendChild(el('h2', { text: '묻지 않는 것' }));
@@ -51,7 +52,8 @@
       el('li', { text: '회원가입과 로그인이 없습니다.' }),
       el('li', { text: '이름·생년월일·학교·연락처를 묻지 않습니다.' }),
       el('li', { text: '조수 이름은 미리 준비된 여섯 개 중에서 고릅니다.' }),
-      el('li', { text: '7장에서 아이가 쓴 글은 이 기기에만 저장되고 서버로 보내지 않습니다.' })
+      el('li', { text: '7장에서 아이가 쓴 글은 이 기기에만 저장되고 서버로 보내지 않습니다.' }),
+      el('li', { text: '8장에는 글을 쓰는 칸이 없습니다. 고르는 칸뿐이라 보낼 글 자체가 없습니다.' })
     ]));
 
     doc.appendChild(el('h2', { text: '진행은 어디에 저장되나요' }));
@@ -64,14 +66,16 @@
       row('푼 문항', answered + '개'),
       row('복습 큐', wrongOpen + '개'),
       row('해금', g.unlocked ? '됨 (1회 결제)' : '안 됨 (1·2장 무료 이용 중)'),
-      row('자유 입력 남은 횟수', State.freeInputLeft() + ' / ' + State.FREE_INPUT_START + '회')
+      row('자유 입력 남은 횟수', State.freeInputLeft() + ' / ' + State.FREE_INPUT_START + '회'),
+      row('끝낸 숙제', State.ch8Runs() + '건'),
+      row('열린 AI 쓰는 법', State.ch8Skills().length + ' / ' + Growth.EXTRA.length + '가지')
     ]));
 
     doc.appendChild(el('h2', { text: '돈이 드는 곳' }));
     doc.appendChild(el('ul', {}, [
-      el('li', { text: '3장부터 7장까지 한 번만 결제하면 끝까지 열립니다. 구독이 아닙니다.' }),
+      el('li', { text: '3장부터 8장까지 한 번만 결제하면 끝까지 열립니다. 구독이 아닙니다.' }),
       el('li', { text: '광고와 뽑기 보상이 없습니다.' }),
-      el('li', { text: '1장부터 5장까지는 외부 AI를 한 번도 부르지 않습니다.' }),
+      el('li', { text: '1장부터 5장까지, 그리고 7·8장은 외부 AI를 한 번도 부르지 않습니다.' }),
       el('li', { text: '6장 자유 입력만 외부 AI를 부르고, 횟수가 정해져 있습니다. 남은 횟수가 화면에 항상 보입니다.' })
     ]));
 

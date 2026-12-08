@@ -44,7 +44,7 @@
   }
 
   function abilityBox(g) {
-    var ab = Growth.abilities(g.stats);
+    var ab = Growth.abilities(g.stats, g.ch8 && g.ch8.skills);
     var next = ab.locked[0];
     var open = ab.open.slice(-3);        // 최근에 열린 것 세 줄
     return el('div', { class: 'ability' }, [
@@ -62,7 +62,11 @@
     var st = State.chap(c.no);
     var open = State.isOpen(c.no);
     var reason = State.lockReason(c.no);
-    var sub = st.cleared ? '깼다 · ' + c.reward
+    /* 8장은 깨고 끝나는 장이 아니다. 끝낸 숙제 건수를 대신 보여 준다 */
+    var runs = c.repeat ? State.ch8Runs() : 0;
+    var sub = c.repeat && open
+              ? (runs ? '숙제 ' + runs + '건 끝냄 · 언제든 또 써' : '오늘 숙제부터 써 보자')
+            : st.cleared ? '깼다 · ' + c.reward
             : open ? (c.no <= 5 ? '마디 ' + st.steps.length + '개 지남' : '해 볼 수 있다')
             : reason === 'pay' ? '3장부터 열기 필요'
             : (c.no - 1) + '장을 먼저 깨야 해';
@@ -78,6 +82,7 @@
         }
         if (c.kind === 'quiz') App.go('chapter', { ch: c.no });
         else if (c.kind === 'assemble') App.go('ch6', {});
+        else if (c.kind === 'homework') App.go('ch8', {});
         else App.go('ch7', {});
       }
     }, [
@@ -86,8 +91,8 @@
         el('span', { class: 'chap__t', text: c.title }),
         el('br'), el('span', { class: 'chap__s', text: sub })
       ]),
-      el('span', { class: st.cleared ? 'badge' : 'badge badge--locked',
-        text: st.cleared ? '완료' : (open ? '열림' : '잠김') })
+      el('span', { class: (st.cleared || (c.repeat && open)) ? 'badge' : 'badge badge--locked',
+        text: c.repeat && open ? '매일' : st.cleared ? '완료' : (open ? '열림' : '잠김') })
     ]);
     return btn;
   }

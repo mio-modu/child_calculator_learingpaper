@@ -43,7 +43,49 @@
       ] }
   ];
 
-  /* 장을 깨면 오르는 값. 7장까지 가면 네 값이 모두 4가 된다. */
+  /* --- AI 활용 기술 (8장) ------------------------------------------------
+     7장까지 오면 상태값 네 개가 모두 4/4 로 찬다. 더 올릴 칸이 없다.
+     그렇다고 다섯 번째 상태값을 만들지 않는다 — 네 칸 대칭이 T11 구도다.
+
+     대신 8장부터는 '쓴 횟수'로 기술이 열린다. 숙제를 한 건 끝낼 때마다 하나씩.
+     이게 원칙 1 을 8장까지 끌고 가는 방법이다 — 숫자가 아니라 할 수 있는 일이다.
+     그리고 열린 기술은 설명으로만 남지 않는다. 조립 화면에 칸이 실제로 하나 더 생긴다
+     (`gives` 가 그 칸의 이름이다). 배운 것이 곧 쓸 수 있는 것이 된다.
+
+     확률이 없다. need 번 끝내면 반드시 열린다. */
+  var EXTRA = [
+    { key: 'split',  need: 1, label: '쪼개서 묻기',
+      text: '큰 숙제를 작은 걸음으로 쪼갠다',
+      gives: null,
+      why: '한 번에 "독후감 써 줘"라고 하면 통째로 받아 베끼게 돼. 쪼개면 내가 쓰게 돼.' },
+    { key: 'where',  need: 2, label: '어디까지 했는지 말하기',
+      text: '지금 어디까지 했는지 먼저 말한다',
+      gives: '어디까지',
+      why: '어디까지 했는지 말하면 이미 한 걸 또 시키지 않아.' },
+    { key: 'point',  need: 3, label: '막힌 곳 콕 집기',
+      text: '막힌 곳을 한 군데로 좁힌다',
+      gives: '막힌 곳',
+      why: '"다 모르겠어"보다 "첫 문장이 안 써져"가 훨씬 좋은 질문이야.' },
+    { key: 'cond',   need: 4, label: '조건 붙이기',
+      text: '분량·말투·형식을 조건으로 건다',
+      gives: '조건',
+      why: '조건을 안 걸면 길이도 말투도 제멋대로 나와. 6장에서 해 봤지.' },
+    { key: 'sample', need: 5, label: '예시 들기',
+      text: '원하는 모양을 예시 한 줄로 보여 준다',
+      gives: '이런 식으로',
+      why: '말로 열 줄 설명하는 것보다 예시 한 줄이 빨라.' },
+    { key: 'check',  need: 6, label: '베끼지 않고 확인하기',
+      text: '받은 것을 내 말로 바꿔 확인한다',
+      gives: '확인 질문',
+      why: '내 말로 못 바꾸면 아직 모르는 거야. 그건 내 숙제가 아니야.' },
+    { key: 'again',  need: 7, label: '다시 물어 고치기',
+      text: '한 번에 안 되면 고쳐서 다시 묻는다',
+      gives: '고쳐 묻기',
+      why: '처음 받은 걸 그냥 쓰는 사람과 고쳐 묻는 사람은 결과가 완전히 달라져.' }
+  ];
+
+  /* 장을 깨면 오르는 값. 7장까지 가면 네 값이 모두 4가 된다.
+     8장은 비어 있다 — 더 올릴 칸이 없어서가 아니라, 8장의 성장이 EXTRA 라서다. */
   var CHAPTER_GAIN = {
     1: { understand: 1 },
     2: { memory: 2, understand: 1 },
@@ -51,7 +93,8 @@
     4: { honest: 2 },
     5: { honest: 2 },
     6: { skill: 2, memory: 1 },
-    7: { skill: 2, memory: 1 }
+    7: { skill: 2, memory: 1 },
+    8: {}
   };
 
   /* 외형 단계 — 깬 장의 수가 그대로 단계다. 0은 시작 전. */
@@ -63,7 +106,8 @@
     { stage: 4, title: '솔직한 {name}', got: '모르면 모른다고 한다' },
     { stage: 5, title: '지키는 {name}', got: '안 되는 일을 거절한다' },
     { stage: 6, title: '일하는 {name}', got: '시킨 일을 해낸다' },
-    { stage: 7, title: '함께 만드는 {name}', got: '기획서를 함께 쓴다' }
+    { stage: 7, title: '함께 만드는 {name}', got: '기획서를 함께 쓴다' },
+    { stage: 8, title: '쪼개 주는 {name}', got: '내 숙제를 걸음으로 쪼갠다' }
   ];
 
   /* 대사 — 단계마다 말투가 다르다. 같은 상황에서 다른 문장이 나온다. */
@@ -115,6 +159,12 @@
       right: ['네 생각이 좋아. 그대로 적자.'],
       wrong: ['괜찮아. 다시 골라도 돼.'],
       boss:  ['끝까지 같이 가자.']
+    },
+    8: {
+      home:  ['오늘 숙제 뭐야? 쪼개 줄게.', '대신 해 주진 않아. 다음 한 걸음만 줄게.'],
+      right: ['그거야. 그 걸음부터 하면 돼.'],
+      wrong: ['괜찮아. 걸음을 더 작게 쪼개 보자.'],
+      boss:  ['한 걸음씩 가자.']
     }
   };
 
@@ -124,18 +174,39 @@
     return list[i];
   }
 
+  var MAX = STAGES.length - 1;
+
+  function extraByKey(key) {
+    for (var i = 0; i < EXTRA.length; i++) if (EXTRA[i].key === key) return EXTRA[i];
+    return null;
+  }
+
   w.Growth = {
     STATS: STATS,
+    EXTRA: EXTRA,
     CHAPTER_GAIN: CHAPTER_GAIN,
     STAGES: STAGES,
     SAY: SAY,
-    stageInfo: function (s) { return STAGES[Math.max(0, Math.min(7, s | 0))]; },
+    MAX_STAGE: MAX,
+    extraByKey: extraByKey,
+    /* runs 번 끝냈을 때 열려 있어야 하는 기술 키 목록 */
+    extrasFor: function (runs) {
+      return EXTRA.filter(function (e) { return (runs | 0) >= e.need; })
+                  .map(function (e) { return e.key; });
+    },
+    /* 아직 안 열린 것 중 가장 가까운 하나. 없으면 null */
+    nextExtra: function (runs) {
+      for (var i = 0; i < EXTRA.length; i++) if ((runs | 0) < EXTRA[i].need) return EXTRA[i];
+      return null;
+    },
+    stageInfo: function (s) { return STAGES[Math.max(0, Math.min(MAX, s | 0))]; },
     say: function (stage, kind, seed) {
-      var box = SAY[Math.max(0, Math.min(7, stage | 0))] || SAY[0];
+      var box = SAY[Math.max(0, Math.min(MAX, stage | 0))] || SAY[0];
       return pick(box[kind] || box.home, seed);
     },
-    /* 그 상태값에서 지금 할 수 있는 일 / 아직 못 하는 일 */
-    abilities: function (stats) {
+    /* 그 상태값에서 지금 할 수 있는 일 / 아직 못 하는 일.
+       skills 를 넘기면 8장에서 연 기술도 같은 목록에 섞여 들어간다 */
+    abilities: function (stats, skills) {
       var open = [], locked = [];
       STATS.forEach(function (st) {
         var lv = Math.max(0, Math.min(4, (stats && stats[st.key]) | 0));
@@ -143,6 +214,11 @@
           var row = { stat: st.label, text: st.steps[i] };
           if (i < lv) open.push(row); else locked.push(row);
         }
+      });
+      var have = skills || [];
+      EXTRA.forEach(function (e) {
+        var row = { stat: 'AI 쓰는 법', text: e.text };
+        if (have.indexOf(e.key) >= 0) open.push(row); else locked.push(row);
       });
       return { open: open, locked: locked };
     }

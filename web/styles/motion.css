@@ -125,3 +125,11 @@ html:not(.js) [data-motion] {
   [data-motion] { opacity: 1 !important; transform: none !important; }
   [data-skin="game"] .sheen::after { display: none !important; }
 }
+
+/* 걸음 하나를 끝냈을 때 — 한 번 부풀었다 가라앉는다. 유한 애니메이션 1회. */
+@keyframes t11-burst {
+  0%   { transform: scale(1);    }
+  40%  { transform: scale(1.05); }
+  100% { transform: scale(1);    }
+}
+[data-skin="game"] .blk.is-pop { animation: t11-burst .42s var(--ease-pop) 1 both; }

@@ -14,6 +14,7 @@
      5 방패      하지 말아야 할 일을 거절한다   (5장)
      6 공구벨트  지시를 받아 해낸다            (6장)
      7 기획 모자 기획서를 함께 쓴다            (7장)
+     8 점검판    내 숙제를 쪼개 준다           (8장)
    ========================================================================== */
 (function (w) {
   'use strict';
@@ -125,6 +126,29 @@
            '" stroke="' + C.line + '" stroke-width="3"/>';
   }
 
+  /* --- 점검판 (8단계) ----------------------------------------------------
+     숙제를 덩어리로 쪼개 적어 주는 판. 한 칸은 이미 지워져 있다.
+     새 색을 들이지 않는다 — 판은 흰색, 집게와 체크만 금색이다. */
+  function board(stage, x, y, k) {
+    if (stage < 8) return '';
+    return '<g transform="translate(' + x + ',' + y + ') scale(' + k + ')">' +
+      '<rect x="0" y="6" width="26" height="32" rx="3" fill="' + C.white +
+        '" stroke="' + C.line + '" stroke-width="3"/>' +
+      '<rect x="8" y="0" width="10" height="9" rx="2.5" fill="' + C.gold +
+        '" stroke="' + C.line + '" stroke-width="3"/>' +
+      '<path d="M5 17 l3 3 l5 -6" stroke="' + C.gold +
+        '" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M15 18 h7" stroke="' + C.line +
+        '" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>' +
+      '<rect x="5" y="24" width="4.5" height="4.5" rx="1.2" fill="none" stroke="' +
+        C.line + '" stroke-width="2.4"/>' +
+      '<path d="M13 26 h9" stroke="' + C.line + '" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<rect x="5" y="31" width="4.5" height="4.5" rx="1.2" fill="none" stroke="' +
+        C.line + '" stroke-width="2.4"/>' +
+      '<path d="M13 33 h6" stroke="' + C.line + '" stroke-width="2.4" stroke-linecap="round"/>' +
+      '</g>';
+  }
+
   /* --- 몸통 (엠블럼 흉상) ----------------------------------------------- */
   function torso(stage) {
     var c = bodyColors(stage);
@@ -185,7 +209,8 @@
     var inner = stage === 0
       ? egg(51, 60, 34)
       : antenna(stage) + cap(stage) + head(stage) + headset(stage) + face(stage) +
-        torso(stage) + chest(stage) + shield(stage) + belt(stage);
+        torso(stage) + chest(stage) + shield(stage) + belt(stage) +
+        board(stage, 64, 66, 1);
     return '<svg viewBox="0 0 102 118" role="img" aria-label="내 조수">' +
       '<g>' + inner + '</g></svg>';
   }
@@ -227,6 +252,7 @@
       '<g>' + legs + armL + hand +
         antenna(stage) + cap(stage) + head(stage) + headset(stage) + face(stage) +
         torso(stage) + chest(stage) + shield(stage) + belt(stage) +
+        board(stage, 1, 86, 0.85) +
       '</g></svg>';
   }
 

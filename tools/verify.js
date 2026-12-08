@@ -341,25 +341,89 @@ async function clickText(p, sel, text) {
        !!got && sheetTxt.w === 1080, got ? got.suggestedFilename() + ' (' + sheetTxt.w + '×' + sheetTxt.h + ')' : '저장 실패');
   mark(7.2, '7장에서 외부 호출이 없다', apiCalls === 0, apiCalls + '회');
 
+  /* ===== 11) 8장 숙제 도우미 ===========================================
+     1장~7장과 달리 반복해서 쓰는 장이다. 쓸수록 조립 칸이 실제로 늘어나야 한다. */
+  const ch8Before = apiCalls;
+  await p.evaluate(() => App.go('ch8', {}));
+  await p.waitForTimeout(260);
+  const promise8 = await p.textContent('#stage .asm__s');
+  mark(11.1, '8장이 "대신 해 주지 않는다"를 먼저 말한다',
+       /대신 해 주지 않/.test(promise8 || ''), (promise8 || '').trim());
+
+  /* 자유 입력 칸이 하나도 없어야 한다 — 아이가 쓴 글을 아예 받지 않는다 */
+  const writable = await p.evaluate(() =>
+    document.querySelectorAll('#stage textarea, #stage input, #stage [contenteditable]').length);
+
+  const slotCounts = [];
+  for (let run = 1; run <= 7; run++) {
+    await p.evaluate(() => App.go('ch8', {}));
+    await p.waitForTimeout(220);
+    await primary(p);                                  // 쪼개기 시작
+    await p.waitForTimeout(220);
+    slotCounts.push(await p.locator('#stage .slot').count());
+    await p.locator('#stage .tiles .tile').nth(run % 6).click();
+    await p.waitForTimeout(120);
+    const rows = await p.locator('#stage .slot .chips').count();
+    for (let i = 0; i < rows; i++) {
+      await p.locator('#stage .slot .chips').nth(i).locator('.chip').first().click();
+      await p.waitForTimeout(80);
+    }
+    await primary(p);                                  // 쪼개 줘
+    await p.waitForTimeout(260);
+    const blks = await p.locator('#stage .blk').count();
+    for (let i = 0; i < blks; i++) {
+      await p.locator('#stage .blk').nth(i).click();
+      await p.waitForTimeout(300);
+    }
+    await primary(p);                                  // 다 했어!
+    await p.waitForTimeout(280);
+    if (run === 1) {
+      await primary(p);                                // 조수 보러 가기 → 레벨업
+      await p.waitForTimeout(420);
+    }
+  }
+  const after8 = await p.evaluate(() => ({
+    stage: State.get().stage,
+    title: Growth.stageInfo(State.get().stage).title,
+    runs: State.ch8Runs(),
+    skills: State.ch8Skills().length,
+    logged: State.ch8Log().length
+  }));
+
+  mark(11.2, '8장을 처음 끝내면 조수가 8단계로 바뀐다',
+       after8.stage === 8, after8.stage + '단계 · ' + after8.title.replace('{name}', '조수'));
+  mark(11.3, '쓸수록 조립 칸이 늘어난다 (칸이 실제로 생긴다)',
+       slotCounts[0] === 2 && slotCounts[6] === 5 &&
+       slotCounts.every((n, i) => i === 0 || n >= slotCounts[i - 1]),
+       '회차별 칸 ' + slotCounts.join('→'));
+  mark(11.4, '7번 쓰면 AI 쓰는 법 일곱 가지가 전부 열린다',
+       after8.runs === 7 && after8.skills === 7, '숙제 ' + after8.runs + '건 · 기술 ' + after8.skills + '개');
+  mark(11.5, '8장은 외부 AI 를 한 번도 부르지 않는다',
+       apiCalls - ch8Before === 0, (apiCalls - ch8Before) + '회');
+  mark(11.6, '8장은 아이가 쓴 글을 받지 않는다 (입력 칸 0개)',
+       writable === 0, '입력 칸 ' + writable + '개 · 기록 ' + after8.logged + '줄은 기기 안에만');
+
   /* ===== 8) 껐다 켜도 진행이 남는다 ===================================== */
   const snap = await p.evaluate(() => ({
     stage: State.get().stage, stats: State.get().stats,
     ch1: State.chap(1).cleared, plan: State.get().ch7.data.title,
-    left: State.freeInputLeft(), review: State.reviewCount()
+    left: State.freeInputLeft(), review: State.reviewCount(),
+    ch8: [State.ch8Runs(), State.ch8Skills().join(',')]
   }));
   await p.goto(BASE, { waitUntil: 'load' });   // 새로 연 것과 같다
   await p.waitForTimeout(400);
   const snap2 = await p.evaluate(() => ({
     stage: State.get().stage, stats: State.get().stats,
     ch1: State.chap(1).cleared, plan: State.get().ch7.data.title,
-    left: State.freeInputLeft(), review: State.reviewCount()
+    left: State.freeInputLeft(), review: State.reviewCount(),
+    ch8: [State.ch8Runs(), State.ch8Skills().join(',')]
   }));
   mark(8.1, '앱을 껐다 켜도 진행이 남아 있다',
        JSON.stringify(snap) === JSON.stringify(snap2),
        '단계 ' + snap2.stage + ' · 자유입력 ' + snap2.left + '회 · 복습 ' + snap2.review + '개');
 
   /* ===== 9) 휴대폰 세로 화면에서 글자가 잘리지 않는다 =================== */
-  const screens = ['home', 'ch6', 'ch7', 'review', 'unlock', 'guardian', 'intro'];
+  const screens = ['home', 'ch6', 'ch7', 'ch8', 'review', 'unlock', 'guardian', 'intro'];
   const bad = [];
   for (const wdt of [320, 360, 390, 430]) {
     await p.setViewportSize({ width: wdt, height: 844 });
@@ -388,7 +452,7 @@ async function clickText(p, sel, text) {
   await p.waitForTimeout(250);
   await p.screenshot({ path: OUT + '/9-320.png', fullPage: true });
   mark(9.1, '세로 화면 320~430px 에서 글자가 잘리지 않는다', bad.length === 0,
-       bad.length ? bad.slice(0, 2).join(' / ') : '7개 화면 × 4가지 폭 모두 통과');
+       bad.length ? bad.slice(0, 2).join(' / ') : '8개 화면 × 4가지 폭 모두 통과');
 
   mark(0, '콘솔 오류 없음', errs.length === 0, errs.length ? errs.slice(0, 2).join(' / ') : '없음');
 

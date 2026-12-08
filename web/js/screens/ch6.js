@@ -311,7 +311,7 @@
   function finish() {
     /* 6장은 실습이라 시간 제한 보스전이 없다. 미션 세 개를 통과한 것이 통과 조건이다. */
     var r = State.clearChapter(CH);
-    if (r.first) App.go('levelup', { ch: CH, result: r });
+    if (r.first) App.go('levelup', { ch: CH, res: r });
     else App.go('home');
   }
 

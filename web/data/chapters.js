@@ -1,7 +1,8 @@
 /* ==========================================================================
-   chapters.js — 일곱 장의 목록
+   chapters.js — 여덟 장의 목록
    1~5장은 문항으로 돌아간다 (외부 AI 호출 없음).
-   6장은 지시 조립, 7장은 앱 기획이라 화면이 다르다.
+   6장은 지시 조립, 7장은 앱 기획, 8장은 숙제 도우미라 화면이 다르다.
+   8장만 repeat: true — 한 번 깨고 끝나는 장이 아니라 매일 다시 여는 장이다.
    ========================================================================== */
 (function (w) {
   'use strict';
@@ -13,7 +14,8 @@
     { no: 4, title: '아는 척 알아채기',   reward: '모르면 모른다고 한다',     kind: 'quiz',     data: 'CH4', calls: false },
     { no: 5, title: '윤리와 저작권',     reward: '안 되는 일을 거절한다',     kind: 'quiz',     data: 'CH5', calls: false },
     { no: 6, title: '실제로 시켜 보기',   reward: '시킨 일을 해낸다',         kind: 'assemble', data: null,  calls: true  },
-    { no: 7, title: '앱 하나 기획해 보기', reward: '기획서를 함께 쓴다',       kind: 'plan',     data: null,  calls: true  }
+    { no: 7, title: '앱 하나 기획해 보기', reward: '기획서를 함께 쓴다',       kind: 'plan',     data: null,  calls: true  },
+    { no: 8, title: '숙제 도우미',       reward: '내 숙제를 걸음으로 쪼갠다', kind: 'homework', data: null,  calls: false, repeat: true }
   ];
 
   function byNo(n) {

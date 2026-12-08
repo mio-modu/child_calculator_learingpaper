@@ -10,7 +10,7 @@
 
   var KEY = 'mori.save.v1';
   var FREE_CHAPTERS = [1, 2];          // 무료: 1·2장 전체 + 복습
-  var PAID_CHAPTERS = [3, 4, 5, 6, 7]; // 1회 결제로 전부 해금
+  var PAID_CHAPTERS = [3, 4, 5, 6, 7, 8]; // 1회 결제로 전부 해금. 8장도 같은 결제에 들어간다
   var FREE_INPUT_START = 50;           // 자유 입력 초기값. 무한 제공은 하지 않는다
 
   function blank() {
@@ -25,6 +25,8 @@
       review: [],
       ch6: { left: FREE_INPUT_START, log: [], cache: {} },
       ch7: { step: 0, data: {}, done: false },
+      /* 8장은 반복해서 쓴다. runs 는 끝낸 숙제 건수, skills 는 그래서 열린 기술 */
+      ch8: { runs: 0, skills: [], log: [] },
       seen: { intro: false, levelup: {} },
       debugOffset: 0
     };
@@ -47,6 +49,8 @@
     Object.keys(b).forEach(function (k) { if (s[k] === undefined) s[k] = b[k]; });
     if (!s.ch6.cache) s.ch6.cache = {};
     if (!s.ch6.log) s.ch6.log = [];
+    if (!s.ch8.skills) s.ch8.skills = [];
+    if (!s.ch8.log) s.ch8.log = [];
     return s;
   }
 
@@ -146,7 +150,8 @@
       Object.keys(gain).forEach(function (k) {
         g.stats[k] = Math.min(4, (g.stats[k] | 0) + gain[k]);
       });
-      g.stage = Math.min(7, Math.max(g.stage, n));
+      var top = (w.Growth && w.Growth.MAX_STAGE) || 7;
+      g.stage = Math.min(top, Math.max(g.stage, n));
     }
     save();
 
@@ -156,6 +161,12 @@
         var a = before[st.key] | 0, b = g.stats[st.key] | 0;
         for (var i = a; i < b; i++) opened.push({ stat: st.label, text: st.steps[i] });
       });
+      /* 8장은 상태값이 아니라 기술이 열린다. 레벨업 화면이 빈손으로 뜨지 않게 같이 넘긴다 */
+      if (first && n === 8) {
+        (w.Growth.EXTRA || []).forEach(function (e) {
+          if (g.ch8.skills.indexOf(e.key) >= 0) opened.push({ stat: 'AI 쓰는 법', text: e.text });
+        });
+      }
     }
     return { first: first, beforeStage: beforeStage, stage: g.stage, opened: opened, stats: g.stats };
   }
@@ -198,6 +209,33 @@
   function ch7Step(i) { get().ch7.step = i | 0; save(); }
   function ch7Done() { get().ch7.done = true; save(); }
 
+  /* --- 8장 ---------------------------------------------------------------
+     숙제 한 건을 끝낼 때마다 runs 가 1 오르고, 그 수에 닿은 기술이 열린다.
+     확률이 없다. 같은 횟수면 누구에게나 같은 것이 열린다.
+
+     entry 에 아이가 쓴 글은 넣지 않는다 — 고른 칸의 id 와 걸음 수만 남긴다.
+     이 기록은 기기 밖으로 나가지 않는다. */
+  function ch8Finish(entry) {
+    var g = get();
+    g.ch8.runs = (g.ch8.runs | 0) + 1;
+    g.ch8.log.push(entry || {});
+    if (g.ch8.log.length > 60) g.ch8.log.splice(0, g.ch8.log.length - 60);
+
+    var opened = [];
+    ((w.Growth && w.Growth.EXTRA) || []).forEach(function (e) {
+      if (g.ch8.runs >= e.need && g.ch8.skills.indexOf(e.key) < 0) {
+        g.ch8.skills.push(e.key);
+        opened.push(e);
+      }
+    });
+    save();
+    return { runs: g.ch8.runs, opened: opened };
+  }
+  function ch8Runs() { return get().ch8.runs | 0; }
+  function ch8Skills() { return get().ch8.skills.slice(); }
+  function ch8Has(key) { return get().ch8.skills.indexOf(key) >= 0; }
+  function ch8Log() { return get().ch8.log.slice(); }
+
   /* --- 복구 코드 ---------------------------------------------------------
      기기를 바꿀 때만 쓴다. 서버로 보내지 않는다. 사용자가 복사해 옮긴다. */
   function pack() {
@@ -206,7 +244,9 @@
       v: 1, n: g.name, u: g.unlocked ? 1 : 0, g: g.stage,
       s: [g.stats.understand, g.stats.memory, g.stats.honest, g.stats.skill],
       c: {}, r: g.review.map(function (r) { return [r.qid, r.ch, r.round, Math.round(r.due / 60000)]; }),
-      l: g.ch6.left, p: g.ch7
+      l: g.ch6.left, p: g.ch7,
+      /* 8장 — 건수와 열린 기술만. 아이가 쓴 글은 코드에도 안 들어간다 */
+      h: [g.ch8.runs | 0, g.ch8.skills]
     };
     Object.keys(g.ch).forEach(function (k) {
       var c = g.ch[k];
@@ -245,6 +285,7 @@
       });
       g.ch6.left = (o.l == null ? FREE_INPUT_START : o.l | 0);
       g.ch7 = o.p || g.ch7;
+      if (o.h) { g.ch8.runs = o.h[0] | 0; g.ch8.skills = o.h[1] || []; }
       s = g; save();
       return true;
     } catch (e) { return false; }
@@ -262,6 +303,8 @@
     ch6CacheGet: ch6CacheGet, ch6CacheSet: ch6CacheSet, ch6Log: ch6Log,
     freeInputLeft: freeInputLeft, useFreeInput: useFreeInput,
     ch7Set: ch7Set, ch7Step: ch7Step, ch7Done: ch7Done,
+    ch8Finish: ch8Finish, ch8Runs: ch8Runs, ch8Skills: ch8Skills,
+    ch8Has: ch8Has, ch8Log: ch8Log,
     exportCode: exportCode, importCode: importCode,
     FREE_CHAPTERS: FREE_CHAPTERS, PAID_CHAPTERS: PAID_CHAPTERS,
     FREE_INPUT_START: FREE_INPUT_START

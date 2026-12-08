@@ -92,7 +92,7 @@
   function p3() {
     var g = State.get();
     var info = Growth.stageInfo(g.stage);
-    var ab = Growth.abilities(g.stats);
+    var ab = Growth.abilities(g.stats, g.ch8 && g.ch8.skills);
     var root = el('div', {});
 
     var card = el('div', { class: 'card' }, [
