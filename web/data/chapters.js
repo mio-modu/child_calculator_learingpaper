@@ -1,0 +1,38 @@
+/* ==========================================================================
+   chapters.js — 일곱 장의 목록
+   1~5장은 문항으로 돌아간다 (외부 AI 호출 없음).
+   6장은 지시 조립, 7장은 앱 기획이라 화면이 다르다.
+   ========================================================================== */
+(function (w) {
+  'use strict';
+
+  var LIST = [
+    { no: 1, title: 'AI가 뭔가',        reward: '내 말을 알아듣는다',       kind: 'quiz',     data: 'CH1', calls: false },
+    { no: 2, title: 'AI는 어떻게 배우나', reward: '지난 것을 기억한다',       kind: 'quiz',     data: 'CH2', calls: false },
+    { no: 3, title: '좋은 질문 하는 법',  reward: '빠진 것을 되묻는다',       kind: 'quiz',     data: 'CH3', calls: false },
+    { no: 4, title: '아는 척 알아채기',   reward: '모르면 모른다고 한다',     kind: 'quiz',     data: 'CH4', calls: false },
+    { no: 5, title: '윤리와 저작권',     reward: '안 되는 일을 거절한다',     kind: 'quiz',     data: 'CH5', calls: false },
+    { no: 6, title: '실제로 시켜 보기',   reward: '시킨 일을 해낸다',         kind: 'assemble', data: null,  calls: true  },
+    { no: 7, title: '앱 하나 기획해 보기', reward: '기획서를 함께 쓴다',       kind: 'plan',     data: null,  calls: true  }
+  ];
+
+  function byNo(n) {
+    for (var i = 0; i < LIST.length; i++) if (LIST[i].no === (n | 0)) return LIST[i];
+    return null;
+  }
+  function content(n) {
+    var c = byNo(n);
+    return c && c.data ? w[c.data] || null : null;
+  }
+
+  /* 복습 큐는 장을 넘나든다. qid 로 문항을 찾아 준다 */
+  function findQuestion(qid) {
+    for (var i = 0; i < LIST.length; i++) {
+      var c = content(LIST[i].no);
+      if (c && c.questions && c.questions[qid]) return { ch: LIST[i].no, q: c.questions[qid] };
+    }
+    return null;
+  }
+
+  w.Chapters = { LIST: LIST, byNo: byNo, content: content, findQuestion: findQuestion };
+})(window);

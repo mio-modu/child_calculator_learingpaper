@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모험가 조수 — 완료</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="motion.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;line-height:1.6;background:var(--bg);color:var(--ink);
+       font-family:system-ui,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:32px 72px}
+  .s{padding-block:56px}
+  .nav{display:flex;gap:2px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--muted)}
+  .nav a{font-size:14px;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:8px}
+  .nav a[aria-current]{color:var(--ink);background:var(--surface)}
+  @media (max-width:640px){ .s{padding-block:40px} }
+</style>
+
+<div class="wrap">
+  <nav class="nav">
+    <a href="01-welcome.html">환영</a>
+    <a href="02-input.html">권한·입력</a>
+    <a href="03-first.html">첫 결과</a>
+    <a href="04-done.html" aria-current="page">완료</a>
+  </nav>
+    <section id="done" class="s" data-motion="fade">
+      <!-- 완료
+             무엇을 할 수 있게 됐는지
+             [ ] 완료 문구 ≤20자 · 무엇을 할 수 있게 됐는지 ← 가장 크게 -->
+    </section>
+    <section id="cta" class="s" data-motion="rise">
+      <!-- 본 화면으로
+             [ ] 행동 문장 ≤24자 · 히어로와 같은 행동, 다른 문장 ← 가장 크게
+             [ ] 버튼 라벨 ≤10자 · 히어로와 동일하게
+             [ ] 안심 문구 ≤30자 · 카드 불필요 / 무료 등
+             판정: 여기까지 읽은 사람이 다음에 뭘 해야 할지 아나? -->
+    </section>
+</div>
+<script src="motion.js"></script>

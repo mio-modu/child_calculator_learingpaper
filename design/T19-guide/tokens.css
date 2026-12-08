@@ -1,0 +1,37 @@
+/* T19 캐릭터 안내 · Character Guide
+   캐릭터가 화면 옆에서 손짓으로 안내하는 유형. 초보자·시니어의 진입장벽을 낮춘다.
+   축: 명도 라이트 / 히어로 일러스트 / 채도 고채도 / 밀도 균형 / 톤 따뜻
+   색상환은 브랜드에 맞게 옮겨도 되지만 역할 구조와 사용 비율은 고정한다.
+   액센트 10% 이하 · 보조액센트 5% 이하. */
+/* 이 유형은 라이트가 기본이다. */
+:root{
+  --bg: #F1F7FF;
+  --surface: #FFFFFF;
+  --ink: #1E2430;
+  --muted: #7B8698;
+  --accent: #2C7BE5;
+  --accent2: #FFC94D;
+  --surface_ink: #1E2430;
+  --accent-weight: 0.10;   /* 액센트가 화면에서 차지할 최대 비율 */
+  --ease: cubic-bezier(.22,1,.36,1);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg: #1A202A;
+  --surface: #1D232E;
+  --ink: #F5F9FF;
+  --muted: #939CAB;
+  --accent: #70A5ED;
+  --accent2: #FFD67A;
+  --surface_ink: #F5F9FF;
+} }
+:root[data-theme="dark"]{
+  --bg: #1A202A;
+  --surface: #1D232E;
+  --ink: #F5F9FF;
+  --muted: #939CAB;
+  --accent: #70A5ED;
+  --accent2: #FFD67A;
+  --surface_ink: #F5F9FF;
+}
+
+html, body { background: var(--bg); color: var(--ink); }

@@ -1,0 +1,131 @@
+/* ==========================================================================
+   통합 토큰 — T11 게임 배지 × T19 캐릭터 안내
+   --------------------------------------------------------------------------
+   두 유형을 한 앱에 쓴다. 공통 토큰(색 1개·타이포·간격)은 여기서 하나로 묶고,
+   유형별로 다른 것은 팔레트 7토큰과 깊이(그림자) 값만 스킨으로 분리한다.
+
+     [data-skin="game"]   게임 화면      T11 · 다크 · 중앙 대칭 엠블럼
+     [data-skin="guide"]  소개·보호자    T19 · 라이트 · 좌 캐릭터 40 : 우 화면 60
+
+   테마는 고정이다. OS 설정에 따라 팔레트가 뒤집히면 그 유형이 아니다.
+   prefers-color-scheme 분기를 넣지 않는다.
+
+   팔레트 토큰의 역할과 비율은 고정 — accent 10% 이하, accent2 5% 이하.
+   하드코딩 색으로 바꾸지 않는다.
+   대비 검증: tools/contrast.py (필수 항목 전부 4.5 이상 통과)
+   ========================================================================== */
+
+:root {
+  /* --- 공통 색: 두 유형이 함께 쓰는 단 하나의 색 -------------------------
+     T11 accent #FFC93C 와 T19 accent2 #FFC94D 는 사실상 같은 금색이다.
+     하나로 합쳐 '조수의 금색'으로 고정한다. 앱 전체의 연결 고리다. */
+  --gold: #FFC93C;
+  --gold-deep: #B8860B;           /* 라이트 배경 위 금색 글자용 (대비 확보) */
+
+  /* --- 공통 타이포 -------------------------------------------------------
+     T19 가 요구하는 하한(본문 15px 이상)을 앱 전체에 적용한다.
+     T19 anti_pattern: 본문 13px 이하 금지 → 13px 토큰을 아예 두지 않는다. */
+  --font-body: "Pretendard", "Pretendard Variable", -apple-system,
+               "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-display: "Gothic A1", "Pretendard", -apple-system,
+               "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+
+  --text-meta: 14px;   /* 라벨·단위 전용. 본문에 쓰지 않는다 */
+  --text-sm:   15px;   /* 본문 하한 */
+  --text-base: 17px;   /* 기본 본문 */
+  --text-lg:   20px;
+  --text-xl:   24px;
+  --text-2xl:  30px;
+  --text-3xl:  38px;
+
+  --lh-tight: 1.2;
+  --lh-body:  1.6;      /* 초등 독자 — 넉넉하게 */
+
+  --w-body: 500;        /* Pretendard 500 (T19) */
+  --w-mid:  600;        /* Pretendard 600 (T11 본문) */
+  --w-bold: 800;        /* Gothic A1 800 (T19 디스플레이) */
+
+  /* --- 공통 간격 ---------------------------------------------------------
+     T19 composition: 큰 버튼 주변 24px → --s5 를 버튼 여백 단위로 고정 */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --btn-pad: var(--s5);        /* 큰 버튼 주변 24px */
+  --tap-min: 48px;             /* 버튼 높이 하한 — 두 유형 공통 */
+
+  /* --- 공통 radius -------------------------------------------------------
+     전역 금지: 모든 블록에 동일한 radius + shadow. 역할마다 다르게 둔다. */
+  --r-emblem:  22px;   /* T11 엠블럼 */
+  --r-ability: 18px;   /* 할 수 있는 일 패널 */
+  --r-stat:    14px;   /* T11 스탯 카드 · 문항 카드 */
+  --r-chap:    12px;   /* 장 타일 */
+  --r-badge:    8px;   /* 배지 */
+  --r-panel:  20px;    /* T19 화면 패널 */
+  --r-bubble: 18px;    /* T19 말풍선 */
+  --r-pill:   999px;   /* 버튼 */
+
+  --stage-w: 440px;    /* 세로 스테이지 폭 — 모바일 세로가 유일한 진실 */
+
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* ==========================================================================
+   T11 게임 배지 — 게임 화면
+   축: 명도 다크 / 히어로 심볼 / 채도 고채도 / 밀도 밀집 / 톤 경쾌
+   depth: 2겹(배경 / 엠블럼+카드) · 외곽선 한 겹 · 그림자 y3 blur0 단색
+          원근 없음(정면 평면) · 엠블럼이 카드 위에 올라탄다
+   ========================================================================== */
+[data-skin="game"] {
+  --bg:         #0D1B2A;
+  --surface:    #16324F;
+  --ink:        #FFFFFF;
+  --muted:      #8FB3D9;
+  --accent:     var(--gold);
+  --accent2:    #FF4D6D;
+  --surface-ink:#FFFFFF;
+
+  /* 깊이 — 명시값 그대로. 외곽선은 한 겹, 그림자는 y3 blur0 단색 하나.
+     anti_pattern: 외곽선·그림자 4중 스택 금지 → 아래 두 값 외에 겹치지 않는다 */
+  --line-w: 3px;
+  --line:   3px solid #071320;
+  --shadow-hard: 0 3px 0 #071320;
+  --depth-layers: 2;
+
+  /* 밀도 — whitespace 20% 가 이 유형의 성격 */
+  --pad-screen: var(--s4);
+
+  --font-screen-display: var(--font-display);
+  --w-screen-body: var(--w-mid);
+}
+
+/* ==========================================================================
+   T19 캐릭터 안내 — 소개·보호자 화면
+   축: 명도 라이트 / 히어로 일러스트 / 채도 고채도 / 밀도 균형 / 톤 따뜻
+   depth: 2겹(캐릭터 / 화면) · 캐릭터 아래 타원 그림자만
+          화면은 y6 blur20 10% · 정면(캐릭터만 3/4) · 캐릭터가 화면을 가리지 않는다
+   ========================================================================== */
+[data-skin="guide"] {
+  --bg:         #F1F7FF;
+  --surface:    #FFFFFF;
+  --ink:        #1E2430;
+  --muted:      #656F80;          /* 원값 #7B8698 → 대비 4.5 확보용으로 어둡게 */
+  --accent:     #2C7BE5;
+  --accent2:    var(--gold);
+  --surface-ink:#1E2430;
+  --accent-ink: #15539E;          /* accent 가 4.5 미만 → 글자에는 이 값을 쓴다 */
+
+  /* 깊이 — 명시값 그대로 */
+  --line-w: 0px;
+  --line:   none;
+  --shadow-screen: 0 6px 20px rgba(30, 36, 48, .10);
+  --shadow-char:   none;          /* 캐릭터는 타원 그림자 엘리먼트로만 */
+  --depth-layers: 2;
+
+  /* 균형 — whitespace 30% */
+  --pad-screen: var(--s5);
+
+  --font-screen-display: var(--font-display);
+  --w-screen-body: var(--w-body);
+}
+
+html, body { background: var(--bg); color: var(--ink); }

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모험가 조수 — 환영</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="motion.css">
+<style>
+  /* T19 캐릭터 안내 · 앱 온보딩 / 화면 단위
+     레이아웃 좌측 또는 우측에 캐릭터, 반대편에 실제 화면. 캐릭터에서 화면으로 말풍선 또는 손짓이 연결.
+     구도 — 그리드 좌우 2분할 40:60. 캐릭터가 좌, 화면이 우
+            초점 캐릭터의 손끝이 가리키는 버튼 · 여백 30% · 큰 버튼 주변 24px
+            정렬 캐릭터 시선과 화면 요소를 잇는 선 · 리듬 말풍선 최대 2개. 위→아래 순서
+     입체 — 2겹 — 캐릭터 / 화면
+            그림자 캐릭터 아래 타원 그림자만. 화면은 y6 blur20 10%
+            원근 정면. 캐릭터만 3/4 · 겹침 캐릭터가 화면을 절대 가리지 않는다
+     이미지 — 비율 캐릭터 2:3 / 화면 9:16 · 위치 좌 캐릭터 / 우 화면
+              크롭 캐릭터 전신 또는 무릎 위 · 처리 2D와 3D를 섞지 않는다
+     이 지면 — 버튼 48px 이상, 본문 15px 이상. 모션은 화면 전환에만. */
+  *{box-sizing:border-box}
+  body{margin:0;line-height:1.6;background:var(--bg);color:var(--ink);
+       font-family:system-ui,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:32px 72px}
+  .s{padding-block:56px}
+  .nav{display:flex;gap:2px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--muted)}
+  .nav a{font-size:14px;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:8px}
+  .nav a[aria-current]{color:var(--ink);background:var(--surface)}
+  @media (max-width:640px){ .s{padding-block:40px} }
+</style>
+
+<div class="wrap">
+  <nav class="nav">
+    <a href="01-welcome.html" aria-current="page">환영</a>
+    <a href="02-input.html">권한·입력</a>
+    <a href="03-first.html">첫 결과</a>
+    <a href="04-done.html">완료</a>
+  </nav>
+    <section id="value" class="s" data-motion="fade">
+      <!-- 한 줄 가치
+             앱 이름이 아니라 얻는 것
+             [ ] 한 줄 가치 ≤24자 · 앱 이름이 아니라 얻는 것 ← 가장 크게
+             판정: 앱 이름을 빼도 말이 되나? -->
+    </section>
+    <section id="start" class="s" data-motion="rise">
+      <!-- 시작 버튼
+             건너뛰기도 같이 둔다
+             [ ] 시작 버튼 ≤8자 ← 가장 크게
+             [ ] 건너뛰기 ≤6자
+             판정: 건너뛸 길이 있나? -->
+    </section>
+</div>
+<script src="motion.js"></script>

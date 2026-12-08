@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모험가 조수 — 환영</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="motion.css">
+<style>
+  /* T11 게임 배지 · 앱 온보딩 / 화면 단위
+     레이아웃 중앙 엠블럼 + 사방에 스탯 카드·아이콘 배치. 대칭 구도.
+     구도 — 그리드 중앙 대칭. 엠블럼 중심, 사방 스탯
+            초점 엠블럼 — 단변의 40% · 여백 20% · 밀도가 이 유형의 성격
+            정렬 완전 좌우 대칭 · 리듬 스탯 카드 4개를 상하좌우 등거리
+     입체 — 2겹 — 배경 / 엠블럼+카드
+            그림자 외곽선 한 겹으로 분리. 그림자는 y3 blur0 단색 하드섀도우
+            원근 정면 평면 · 겹침 엠블럼이 카드 위에 올라탄다
+     이미지 — 비율 1:1 · 위치 정중앙
+              크롭 정사각 크롭 · 처리 고대비. 외곽선 2~3px
+     이 지면 — 버튼 48px 이상, 본문 15px 이상. 모션은 화면 전환에만. */
+  *{box-sizing:border-box}
+  body{margin:0;line-height:1.6;background:var(--bg);color:var(--ink);
+       font-family:system-ui,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:32px 72px}
+  .s{padding-block:56px}
+  .nav{display:flex;gap:2px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--muted)}
+  .nav a{font-size:14px;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:8px}
+  .nav a[aria-current]{color:var(--ink);background:var(--surface)}
+  @media (max-width:640px){ .s{padding-block:40px} }
+</style>
+
+<div class="wrap">
+  <nav class="nav">
+    <a href="01-welcome.html" aria-current="page">환영</a>
+    <a href="02-input.html">권한·입력</a>
+    <a href="03-first.html">첫 결과</a>
+    <a href="04-done.html">완료</a>
+  </nav>
+    <section id="value" class="s" data-motion="fade">
+      <!-- 한 줄 가치
+             앱 이름이 아니라 얻는 것
+             [ ] 한 줄 가치 ≤24자 · 앱 이름이 아니라 얻는 것 ← 가장 크게
+             판정: 앱 이름을 빼도 말이 되나? -->
+    </section>
+    <section id="start" class="s" data-motion="rise">
+      <!-- 시작 버튼
+             건너뛰기도 같이 둔다
+             [ ] 시작 버튼 ≤8자 ← 가장 크게
+             [ ] 건너뛰기 ≤6자
+             판정: 건너뛸 길이 있나? -->
+    </section>
+</div>
+<script src="motion.js"></script>

@@ -1,0 +1,127 @@
+/* ==========================================================================
+   통합 모션 — T11 × T19
+   --------------------------------------------------------------------------
+   유형마다 sequence 와 avoid 가 다르다. 스킨으로 범위를 끊어 섞이지 않게 한다.
+
+   T11 의도: 게임 UI답게 한 번 강하게 튀고 멈춘다
+     엠블럼     scale .8→1.05→1 pop-in   0.5s cubic-bezier(.34,1.56,.64,1)
+     스탯 숫자  카운트업                 1s   ease-out
+     배지       sheen 1회 좌→우 통과     0.6s ease-in-out
+     금지: 상시 진동·흔들림 / 무한 반짝임 / 전체 화면 플래시
+
+   T19 의도: 캐릭터가 '여기를 보세요' 하는 동작만. 그 이상은 방해다
+     캐릭터 손  작게 흔드는 루프 ±6도    2s   ease-in-out
+     말풍선     순차 scale .9→1 + fade   0.35s cubic-bezier(.34,1.56,.64,1) / stagger 400ms
+     지시 버튼  링 펄스                  2s   ease-out
+     금지: 캐릭터 전신 애니메이션 / 말풍선 동시 등장 / 화면 전체 흔들림
+
+   prefers-reduced-motion: reduce 에서 무한 루프는 전부 끈다.
+   ========================================================================== */
+
+/* JS 가 없거나 실패하면 모션을 통째로 걷어낸다.
+   안 보이는 화면보다 모션 없는 화면이 낫다. */
+html:not(.js) [data-motion] {
+  opacity: 1 !important; transform: none !important; animation: none !important;
+}
+
+[data-motion]    { opacity: 0; }
+[data-motion].in { opacity: 1; }
+
+[data-motion="rise"]    { transform: translateY(14px);
+                          transition: opacity .45s var(--ease), transform .45s var(--ease); }
+[data-motion="rise"].in { transform: none; }
+
+[data-motion="fade"]    { transition: opacity .5s ease-out; }
+
+/* 순차 지연 — 부모에 data-stagger, 자식에 --i */
+[data-stagger] > * { transition-delay: calc(var(--i, 0) * var(--stagger, 80ms)); }
+
+/* 숫자를 세는 요소 */
+[data-count] { font-variant-numeric: tabular-nums; }
+
+/* --------------------------------------------------------------------------
+   T11 — 한 번 튀고 멈춘다. 전부 유한 애니메이션(forwards)이다.
+   -------------------------------------------------------------------------- */
+@keyframes t11-pop {
+  0%   { transform: scale(.80); }
+  62%  { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+@keyframes t11-sheen {
+  from { transform: translateX(-120%) skewX(-18deg); }
+  to   { transform: translateX(240%)  skewX(-18deg); }
+}
+
+[data-skin="game"] [data-motion="emblem"] {
+  opacity: 1;
+  animation: t11-pop .5s var(--ease-pop) both;
+}
+/* 배지 반짝임 — 1회만. 무한 반짝임은 T11 금지 항목이다 */
+[data-skin="game"] .sheen { position: relative; overflow: hidden; }
+[data-skin="game"] .sheen::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.42), transparent);
+  animation: t11-sheen .6s ease-in-out 1 both;
+  animation-delay: .35s;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   T19 — 손짓과 말풍선. 손 흔들기만 루프다. 전신은 움직이지 않는다.
+   -------------------------------------------------------------------------- */
+@keyframes t19-wave {
+  0%, 100% { transform: rotate(-6deg); }
+  50%      { transform: rotate(6deg); }
+}
+@keyframes t19-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(44,123,229,.45); }
+  70%  { box-shadow: 0 0 0 14px rgba(44,123,229,0); }
+  100% { box-shadow: 0 0 0 0 rgba(44,123,229,0); }
+}
+@keyframes t19-bubble {
+  from { opacity: 0; transform: scale(.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* 손만 돈다. 회전 원점은 어깨 쪽 */
+[data-skin="guide"] .char-hand {
+  transform-box: fill-box;
+  transform-origin: 20% 80%;
+  animation: t19-wave 2s ease-in-out infinite;
+}
+/* 말풍선은 동시에 뜨지 않는다 — stagger 400ms */
+[data-skin="guide"] .bubble {
+  opacity: 0;
+  animation: t19-bubble .35s var(--ease-pop) both;
+}
+[data-skin="guide"] .bubble:nth-of-type(1) { animation-delay: .15s; }
+[data-skin="guide"] .bubble:nth-of-type(2) { animation-delay: .55s; }
+/* 지시 대상 버튼에만 링 펄스 */
+[data-skin="guide"] .is-pointed { animation: t19-ring 2s ease-out infinite; }
+
+/* --------------------------------------------------------------------------
+   화면 전환 — 온보딩은 넘기는 구조다. 전환에만 모션을 쓴다.
+   전체 화면 플래시·흔들림은 두 유형 모두 금지다.
+   -------------------------------------------------------------------------- */
+@keyframes screen-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.screen-enter { animation: screen-in .28s var(--ease) both; }
+
+/* 성장 연출 — 단계가 올라갈 때 조수가 바뀌는 순간. 한 번만 튄다 */
+@keyframes grow-burst {
+  0%   { transform: scale(1);    }
+  35%  { transform: scale(1.14); }
+  100% { transform: scale(1);    }
+}
+.grow-burst { animation: grow-burst .62s var(--ease-pop) both; }
+
+/* --------------------------------------------------------------------------
+   reduced-motion — 무한 루프 전부 off, 진입은 불투명도만
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
+  [data-motion] { opacity: 1 !important; transform: none !important; }
+  [data-skin="game"] .sheen::after { display: none !important; }
+}

@@ -1,0 +1,250 @@
+/* ==========================================================================
+   T19 캐릭터 안내 — 소개·보호자 화면
+   --------------------------------------------------------------------------
+   composition (명시값 그대로)
+     grid       좌우 2분할 40:60. 캐릭터가 좌, 화면이 우
+     focal      캐릭터의 손끝이 가리키는 버튼
+     whitespace 30% · 큰 버튼 주변 24px
+     alignment  캐릭터 시선과 화면 요소를 잇는 선  (js/guideline.js 가 실제로 그린다)
+     rhythm     말풍선 최대 2개. 위→아래 순서
+   depth
+     layers     2겹 — 캐릭터 / 화면
+     elevation  캐릭터 아래 타원 그림자만 · 화면은 y6 blur20 10%
+     perspective 정면. 캐릭터만 3/4
+     overlap    캐릭터가 화면을 절대 가리지 않는다
+   imagery
+     캐릭터 2:3 / 화면 9:16 · 좌 캐릭터 / 우 화면 · 캐릭터는 높이의 70%
+     무릎 위 크롭 · 2D 와 3D 를 섞지 않는다 (앱 전체가 2D 플랫 한 종류다)
+   ========================================================================== */
+
+[data-skin="guide"] .screen {
+  background: var(--bg);
+  justify-content: center;
+}
+
+/* --- 40 : 60 2분할 ------------------------------------------------------- */
+[data-skin="guide"] .guide {
+  display: grid;
+  grid-template-columns: 40fr 60fr;      /* 좌우 2분할 40:60 — 고정 */
+  gap: var(--s3);
+  align-items: center;
+  width: 100%;
+  position: relative;
+  container-type: inline-size;           /* 아래 cqw 계산용 */
+}
+
+/* --- 레이어 1: 캐릭터 ----------------------------------------------------
+   전신 애니메이션 없음. 손만 흔든다. 화면을 절대 가리지 않는다(겹침 0) */
+/* 캐릭터 칸의 높이를 아트 높이 ÷ 0.7 로 잡는다.
+   칸 폭을 W 라 하면 아트는 2:3 이므로 높이 1.5W, 칸 높이는 1.5W/0.7 = 2.143W.
+   그래서 칸 비율은 7:15 다. 이렇게 두면
+   'subject_scale: 캐릭터는 높이의 70%' 가 화면에서 실제로 70% 가 된다. */
+[data-skin="guide"] .char {
+  position: relative;
+  align-self: center;
+  /* 칸 폭 W = (칸 전체 - 간격) × 0.4, 칸 높이 = W × 15/7.
+     높이를 식으로 못 박아야 아래 70% 가 실제 70% 로 계산된다
+     (비율만 주면 높이가 '정해지지 않은 값'이 되어 70% 가 풀리지 않는다). */
+  height: calc((100cqw - var(--s3)) * 0.4 * 15 / 7);
+  display: grid;
+  grid-template-rows: 70% auto;   /* 첫 줄이 캐릭터 아트 — 칸 높이의 70% */
+  align-content: center;
+  justify-items: center;
+}
+[data-skin="guide"] .char__box {
+  height: 100%;                 /* 70% 짜리 첫 줄을 꽉 채운다 */
+  width: 100%;
+  display: grid; place-items: center;
+}
+[data-skin="guide"] .char__art {
+  aspect-ratio: 2 / 3;          /* 캐릭터 2:3 */
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+}
+/* 캐릭터 아래 타원 그림자만. box-shadow 를 쓰지 않는다 */
+[data-skin="guide"] .char__shadow {
+  width: 70%; height: 10px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: rgba(30, 36, 48, .14);
+  filter: blur(1px);
+}
+
+/* --- 레이어 2: 화면 ------------------------------------------------------
+   9:16. 그림자는 y6 blur20 10% 하나뿐이다 */
+[data-skin="guide"] .panel {
+  /* 화면 9:16 — 폭이 칸의 60% 이므로 그 폭의 16/9 를 최소 높이로 잡는다.
+     내용이 더 길면 아래로 자란다. 글자가 잘리지 않는 쪽이 먼저다. */
+  min-height: calc((100cqw - var(--s3)) * 0.6 * 16 / 9);
+  background: var(--surface);
+  color: var(--surface-ink);
+  border-radius: var(--r-panel);
+  box-shadow: var(--shadow-screen);
+  padding: var(--s4);
+  display: flex; flex-direction: column; gap: var(--s3);
+  position: relative;
+}
+[data-skin="guide"] .panel--flow { min-height: 0; }
+/* 보호자 화면은 글이 길다. 캐릭터 칸은 위에 붙이고 비율 칸을 풀어 준다 */
+[data-skin="guide"] .guide--doc .char { height: auto; grid-template-rows: auto auto; }
+[data-skin="guide"] .guide--doc .char .char__box { height: auto; }
+[data-skin="guide"] .guide--doc .char .char__art { height: auto; width: 100%; }
+
+/* 단계 번호 — motifs */
+[data-skin="guide"] .stepno {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent); color: #FFFFFF;
+  font-family: var(--font-display); font-weight: var(--w-bold); font-size: var(--text-meta);
+}
+
+/* 말풍선 — 최대 2개. 위→아래. 3개 이상은 금지다 */
+[data-skin="guide"] .bubbles { display: grid; gap: var(--s2); }
+[data-skin="guide"] .bubble {
+  position: relative;
+  background: var(--surface);
+  border-radius: var(--r-bubble);
+  box-shadow: var(--shadow-screen);
+  padding: var(--s3) var(--s4);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+[data-skin="guide"] .bubble::after {
+  content: ""; position: absolute; left: -6px; top: 18px;
+  width: 12px; height: 12px;
+  background: var(--surface);
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+[data-skin="guide"] .bubble--gold { background: #FFF6DE; }
+[data-skin="guide"] .bubble--gold::after { background: #FFF6DE; }
+
+/* 큰 버튼 — 주변 24px. 손끝이 가리키는 버튼이 초점이다 */
+[data-skin="guide"] .panel .btn {
+  background: var(--accent-ink);        /* accent 는 4.5 미만 → 글자 있는 면은 진한 쪽 */
+  color: #FFFFFF;
+  width: 100%;
+  min-height: 52px;
+  font-size: var(--text-base);
+}
+[data-skin="guide"] .panel .btn--ghost {
+  background: transparent; color: var(--accent-ink);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+[data-skin="guide"] .panel .btn--quiet { background: transparent; color: var(--muted); box-shadow: none; }
+[data-skin="guide"] .cta-zone { padding: var(--btn-pad) 0 var(--s2); display: grid; gap: var(--s3); }
+
+/* 안심 배지 — motifs */
+[data-skin="guide"] .assure {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: var(--text-meta); color: var(--muted);
+  background: #EAF2FF; border-radius: var(--r-pill);
+  padding: 5px var(--s3);
+}
+[data-skin="guide"] .assure b { color: var(--accent-ink); font-weight: 700; }
+
+/* 캐릭터 시선·손끝과 버튼을 잇는 선 — js/guideline.js 가 좌표를 넣는다 */
+[data-skin="guide"] .guideline {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+}
+[data-skin="guide"] .guideline path {
+  fill: none; stroke: var(--accent); stroke-width: 2;
+  stroke-dasharray: 5 5; stroke-linecap: round;
+  opacity: .55;
+}
+[data-skin="guide"] .guideline circle { fill: var(--accent); }
+
+/* 보호자 화면 — 긴 글. 캐릭터는 위에 붙고 화면이 흐른다 */
+[data-skin="guide"] .guide--doc { align-items: start; }
+[data-skin="guide"] .guide--doc .char { position: sticky; top: var(--s3); align-self: start; }
+[data-skin="guide"] .doc h2 {
+  font-family: var(--font-display); font-weight: var(--w-bold);
+  font-size: var(--text-lg); margin-top: var(--s4);
+}
+[data-skin="guide"] .doc h2:first-child { margin-top: 0; }
+[data-skin="guide"] .doc p { font-size: var(--text-sm); line-height: 1.65; margin-top: var(--s2); }
+[data-skin="guide"] .doc li {
+  font-size: var(--text-sm); line-height: 1.65; margin-top: var(--s2);
+  padding-left: 16px; position: relative;
+}
+[data-skin="guide"] .doc li::before {
+  content: ""; position: absolute; left: 2px; top: .62em;
+  width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+}
+[data-skin="guide"] .doc strong { color: var(--accent-ink); }
+
+/* 해금 안내 시트 */
+[data-skin="guide"] .sheet-title {
+  font-family: var(--font-display); font-weight: var(--w-bold);
+  font-size: var(--text-xl);
+}
+[data-skin="guide"] .price {
+  font-family: var(--font-display); font-weight: var(--w-bold);
+  font-size: var(--text-2xl); color: var(--ink);
+}
+[data-skin="guide"] .price { line-height: 1.1; }
+[data-skin="guide"] .unlock-list li {
+  font-size: var(--text-sm); line-height: 1.6;
+  padding-left: 22px; position: relative; margin-top: var(--s2);
+}
+[data-skin="guide"] .unlock-list li::before {
+  content: "✓"; position: absolute; left: 0; top: 0;
+  color: var(--accent-ink); font-weight: 800;
+}
+
+/* 아주 좁은 화면 — 40:60 을 유지한 채 캐릭터 폭 하한을 깎는다
+   (비율을 바꾸지 않는다. 겹치지도 않는다) */
+@media (max-width: 339px) {
+  [data-skin="guide"] .char__art { max-width: 108px; }
+  [data-skin="guide"] .panel { padding: var(--s3); }
+}
+
+/* 안내 화면 안의 카드 — 화면 레이어에 속한다. 새 그림자 단계를 만들지 않는다 */
+[data-skin="guide"] .card {
+  background: #F7FAFF;
+  border-radius: 14px;
+  padding: var(--s3);
+  display: grid; gap: var(--s2);
+}
+[data-skin="guide"] .pips { display: flex; gap: 3px; }
+[data-skin="guide"] .pips i {
+  width: 9px; height: 9px; border-radius: 3px;
+  background: #E3ECF8; box-shadow: inset 0 0 0 2px #C6D7EC;
+}
+[data-skin="guide"] .pips i.on { background: var(--accent2); box-shadow: inset 0 0 0 2px #C99A1F; }
+[data-skin="guide"] .abil { display: grid; gap: 6px; }
+[data-skin="guide"] .abil li {
+  font-size: var(--text-sm); color: var(--muted);
+  padding-left: 16px; position: relative; line-height: 1.45;
+}
+[data-skin="guide"] .abil li::before {
+  content: ""; position: absolute; left: 0; top: .55em;
+  width: 8px; height: 8px; border-radius: 3px;
+  background: transparent; box-shadow: inset 0 0 0 2px #C6D7EC;
+}
+[data-skin="guide"] .abil li.on { color: var(--surface-ink); }
+[data-skin="guide"] .abil li.on::before { background: var(--accent2); box-shadow: none; }
+[data-skin="guide"] .namegrid { display: flex; flex-wrap: wrap; gap: var(--s2); }
+[data-skin="guide"] .namebtn {
+  min-height: 44px; padding: 0 var(--s4);
+  border-radius: var(--r-pill); border: 2px solid #C6D7EC;
+  background: var(--surface); color: var(--surface-ink);
+  font-size: var(--text-sm); font-weight: 700;
+}
+[data-skin="guide"] .namebtn.is-on { border-color: var(--accent); background: #EAF2FF; color: var(--accent-ink); }
+
+/* 복구 코드 상자 — 보호자 화면에서만 쓴다 */
+[data-skin="guide"] .codebox {
+  width: 100%; margin-top: var(--s2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--text-meta); line-height: 1.5;
+  color: var(--surface-ink); background: #F7FAFF;
+  border: 2px solid #C6D7EC; border-radius: 12px;
+  padding: var(--s3); resize: vertical;
+  word-break: break-all;
+}

@@ -1,0 +1,16 @@
+{
+  "name": "mori-assist-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "6장 자유 입력이 거치는 서버. API 키는 여기에만 둔다.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "undici": "^8.14.1"
+  }
+}

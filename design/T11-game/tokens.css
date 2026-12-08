@@ -1,0 +1,37 @@
+/* T11 게임 배지 · Game / Playful Badge
+   게임 UI 문법(엠블럼·스탯·두꺼운 외곽선)으로 참여 욕구를 파는 유형.
+   축: 명도 다크 / 히어로 심볼 / 채도 고채도 / 밀도 밀집 / 톤 경쾌
+   색상환은 브랜드에 맞게 옮겨도 되지만 역할 구조와 사용 비율은 고정한다.
+   액센트 10% 이하 · 보조액센트 5% 이하. */
+/* 이 유형은 다크가 기본이다. :root 에 본래 팔레트를 두고 라이트를 대체안으로 정의한다. */
+:root{
+  --bg: #0D1B2A;
+  --surface: #16324F;
+  --ink: #FFFFFF;
+  --muted: #8FB3D9;
+  --accent: #FFC93C;
+  --accent2: #FF4D6D;
+  --surface_ink: #FFFFFF;
+  --accent-weight: 0.10;   /* 액센트가 화면에서 차지할 최대 비율 */
+  --ease: cubic-bezier(.22,1,.36,1);
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --ink: #0A1420;
+  --muted: #647D98;
+  --accent: #8D7021;
+  --accent2: #BF3A52;
+  --surface_ink: #0A1420;
+} }
+:root[data-theme="light"]{
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --ink: #0A1420;
+  --muted: #647D98;
+  --accent: #8D7021;
+  --accent2: #BF3A52;
+  --surface_ink: #0A1420;
+}
+
+html, body { background: var(--bg); color: var(--ink); }

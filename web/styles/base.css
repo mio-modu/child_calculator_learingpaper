@@ -1,0 +1,102 @@
+/* ==========================================================================
+   base — 지면: app / 구성: multi
+   모바일 세로가 유일한 진실이다. 데스크톱에서는 세로 스테이지를 가운데 둔다.
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--w-screen-body, var(--w-body));
+  line-height: var(--lh-body);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body { overscroll-behavior-y: none; }
+
+/* 한국어 줄바꿈 — 어절 단위로 끊는다. 글자가 잘리지 않게 넘침은 허용한다 */
+body, button, input, textarea, select {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* --- 스테이지 ------------------------------------------------------------- */
+#stage {
+  width: 100%;
+  max-width: var(--stage-w);
+  margin-inline: auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+/* 데스크톱 배경 — 스테이지 밖. 유형 팔레트를 쓰되 스테이지와 구분만 한다 */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1;
+  background: var(--bg);
+}
+@media (min-width: 560px) {
+  #stage { box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+}
+
+.screen {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad-screen);
+  padding-top: calc(var(--pad-screen) + env(safe-area-inset-top));
+}
+
+/* --- 글자 등급 ----------------------------------------------------------- */
+.t-meta { font-size: var(--text-meta); color: var(--muted); letter-spacing: .02em; }
+.t-sm   { font-size: var(--text-sm); }
+.t-base { font-size: var(--text-base); }
+.t-lg   { font-size: var(--text-lg);  line-height: 1.45; }
+.t-xl   { font-size: var(--text-xl);  line-height: var(--lh-tight); }
+.t-2xl  { font-size: var(--text-2xl); line-height: var(--lh-tight); }
+.t-3xl  { font-size: var(--text-3xl); line-height: var(--lh-tight); }
+.display { font-family: var(--font-display); font-weight: var(--w-bold); }
+.muted  { color: var(--muted); }
+
+/* --- 버튼 ---------------------------------------------------------------- */
+/* 높이 하한 48px. 큰 버튼 주변 여백 24px (T19 명시값) */
+.btn {
+  min-height: var(--tap-min);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  padding: 0 var(--s5);
+  border: 0; border-radius: var(--r-pill);
+  font-size: var(--text-base); font-weight: 700;
+  background: var(--accent); color: #0D1B2A;
+  text-decoration: none;
+  transition: transform .12s var(--ease), filter .12s var(--ease);
+}
+.btn:active { transform: translateY(1px) scale(.99); }
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.btn[disabled] { opacity: .45; pointer-events: none; }
+.btn--block { width: 100%; }
+.btn--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--muted); }
+.btn--quiet { background: transparent; color: var(--muted); font-weight: 600; min-height: var(--tap-min); padding-inline: var(--s3); }
+.btn-zone { padding: var(--btn-pad) 0; display: grid; gap: var(--s3); }
+
+/* --- 보이지 않게 ---------------------------------------------------------- */
+.sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.hidden { display: none !important; }
+
+/* --- 하단 고정 바 (진행 중 화면의 다음 버튼) ------------------------------ */
+.dock {
+  position: sticky; bottom: 0;
+  padding: var(--s4) var(--pad-screen) calc(var(--s4) + env(safe-area-inset-bottom));
+  margin: 0 calc(var(--pad-screen) * -1) calc(var(--pad-screen) * -1);
+  background: linear-gradient(to top, var(--bg) 70%, transparent);
+}

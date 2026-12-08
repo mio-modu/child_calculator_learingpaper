@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모험가 조수 — 첫 결과</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="motion.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;line-height:1.6;background:var(--bg);color:var(--ink);
+       font-family:system-ui,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:32px 72px}
+  .s{padding-block:56px}
+  .nav{display:flex;gap:2px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--muted)}
+  .nav a{font-size:14px;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:8px}
+  .nav a[aria-current]{color:var(--ink);background:var(--surface)}
+  @media (max-width:640px){ .s{padding-block:40px} }
+</style>
+
+<div class="wrap">
+  <nav class="nav">
+    <a href="01-welcome.html">환영</a>
+    <a href="02-input.html">권한·입력</a>
+    <a href="03-first.html" aria-current="page">첫 결과</a>
+    <a href="04-done.html">완료</a>
+  </nav>
+    <section id="result" class="s" data-motion="fade">
+      <!-- 가장 빠른 결과
+             여기까지 오는 시간이 이탈률을 정한다
+             [ ] 첫 결과물 · 실제 렌더 ← 가장 크게
+             [ ] 한 줄 설명 ≤30자
+             판정: 여기까지 몇 초 걸리나? 10초 넘으면 앞 단계를 줄인다 -->
+    </section>
+    <section id="next" class="s" data-motion="rise">
+      <!-- 다음 행동 하나
+             [ ] 다음 행동 하나 ≤12자 ← 가장 크게
+             판정: 선택지가 하나인가? 둘이면 하나를 뺀다 -->
+    </section>
+</div>
+<script src="motion.js"></script>

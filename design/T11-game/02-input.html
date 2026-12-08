@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모험가 조수 — 권한·입력</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="motion.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;line-height:1.6;background:var(--bg);color:var(--ink);
+       font-family:system-ui,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:32px 72px}
+  .s{padding-block:56px}
+  .nav{display:flex;gap:2px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--muted)}
+  .nav a{font-size:14px;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:8px}
+  .nav a[aria-current]{color:var(--ink);background:var(--surface)}
+  @media (max-width:640px){ .s{padding-block:40px} }
+</style>
+
+<div class="wrap">
+  <nav class="nav">
+    <a href="01-welcome.html">환영</a>
+    <a href="02-input.html" aria-current="page">권한·입력</a>
+    <a href="03-first.html">첫 결과</a>
+    <a href="04-done.html">완료</a>
+  </nav>
+    <section id="why" class="s" data-motion="fade">
+      <!-- 왜 필요한가
+             요청보다 이유가 먼저
+             [ ] 왜 필요한가 ≤40자 · 요청보다 이유가 먼저 ← 가장 크게
+             판정: 거절할 사람도 납득하나? -->
+    </section>
+    <section id="action" class="s" data-motion="rise">
+      <!-- 허용·입력
+             거절해도 쓸 수 있는 길을 남긴다
+             [ ] 허용·입력 버튼 ≤10자 ← 가장 크게
+             [ ] 거절 시 안내 ≤30자
+             판정: 거절해도 앱을 쓸 수 있나? -->
+    </section>
+</div>
+<script src="motion.js"></script>
