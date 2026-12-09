@@ -1,0 +1,146 @@
+/* ==========================================================================
+   landing.css — 소개 한 장 (T19 캐릭터 안내 · 지면 landing · 구성 scroll)
+   --------------------------------------------------------------------------
+   앱과 **같은 토큰**을 쓴다 (../styles/tokens.css). 색을 새로 만들지 않는다.
+   캐릭터도 앱과 같은 코드에서 그린다 (../js/art.js) — 소개와 본편이 다른 그림이면
+   T19 anti_pattern '캐릭터 스타일 2종 혼용' 이다.
+
+   T19 명시값을 그대로 지킨다
+     구도   왼쪽 캐릭터 40 : 오른쪽 화면 60. 캐릭터가 화면을 절대 가리지 않는다
+     깊이   2겹뿐 — 화면은 --shadow-screen 하나, 캐릭터는 아래 타원 그림자 하나
+     밀도   balanced — 카드 패딩 24 · 블록 간 32 · 섹션 간 96
+     본문   15px 이상. 13px 토큰은 아예 없다
+     정렬   읽는 글은 전부 왼쪽. 가운데 정렬로 도배하지 않는다
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--w-body);
+  line-height: var(--lh-body);
+  -webkit-text-size-adjust: 100%;
+}
+body, p, li { word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--w-bold);
+             line-height: var(--lh-tight); text-wrap: balance; letter-spacing: -.02em; }
+p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+
+/* 키보드 초점 — 모든 유형에서 반드시 보인다 (craft 게이트) */
+a:focus-visible, button:focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px;
+}
+
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 var(--s5); }
+
+/* 섹션 간 96 — T19 density balanced */
+section { padding: var(--s6) 0; }
+@media (min-width: 760px) { section { padding: 48px 0; } }   /* 양쪽 48 → 섹션 간 96 */
+
+.eyebrow {
+  font-size: var(--text-meta); font-weight: 700; letter-spacing: .04em;
+  color: var(--accent-ink); margin-bottom: var(--s3);
+}
+.lead  { font-size: var(--text-lg); margin-top: var(--s5); max-width: 34em; }
+.sub   { font-size: var(--text-base); color: var(--muted); margin-top: var(--s4); max-width: 34em; }
+
+/* --- 히어로 — 40 : 60 ---------------------------------------------------- */
+.hero { padding-top: var(--s7); }
+.hero__grid { display: grid; gap: var(--s6); align-items: center; }
+@media (min-width: 760px) {
+  .hero__grid { grid-template-columns: 40fr 60fr; gap: var(--s7); }
+}
+.hero h1 { font-size: var(--text-2xl); }
+@media (min-width: 760px) { .hero h1 { font-size: 44px; } }
+
+/* 캐릭터 — 그림자는 아래 타원 하나뿐이다 (T19 depth) */
+.char { position: relative; max-width: 300px; margin: 0 auto; }
+.char svg { width: 100%; height: auto; }
+.char__shadow {
+  width: 70%; height: 10px; margin: -13% auto 0;
+  border-radius: 50%; background: rgba(30, 36, 48, .14); filter: blur(1px);
+}
+
+/* --- 버튼 ---------------------------------------------------------------- */
+.cta { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s6); }
+.btn {
+  min-height: var(--tap-min); display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 var(--s6); border: 0; border-radius: 999px;
+  font-size: var(--text-base); font-weight: 700; text-decoration: none;
+  /* accent(#2C7BE5) 위에는 흰 글자도 남색 글자도 4.2 밖에 안 나온다 (측정값).
+     랜딩에서 가장 중요한 한 요소가 대비 미달이면 안 되므로 채움을 한 단계 내린다.
+     accent-ink 는 "accent 가 4.5 미만일 때 쓰는 값" 으로 토큰에 이미 있다 — 7.60 */
+  background: var(--accent-ink); color: var(--surface);
+  box-shadow: var(--shadow-screen);
+  transition: box-shadow .16s ease, filter .16s ease;
+}
+.btn--ghost { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 2px var(--muted); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { box-shadow: 0 8px 26px rgba(30, 36, 48, .12); filter: brightness(1.05); }
+  .btn--ghost:hover { filter: none; box-shadow: inset 0 0 0 2px var(--accent); }
+}
+.btn:active { transform: translateY(1px); }
+
+/* --- 패널·카드 — 그림자는 --shadow-screen 하나 --------------------------- */
+.panel {
+  background: var(--surface); border-radius: 24px; padding: var(--s5);
+  box-shadow: var(--shadow-screen);
+}
+@media (min-width: 760px) { .panel { padding: var(--s6); } }
+
+.grid { display: grid; gap: var(--s5); margin-top: var(--s6); }
+@media (min-width: 680px) { .grid--3 { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 680px) { .grid--2 { grid-template-columns: repeat(2, 1fr); } }
+
+.card { background: var(--surface); border-radius: 16px; padding: var(--s5); box-shadow: var(--shadow-screen); }
+.card h3 { font-size: var(--text-lg); }
+.card p  { margin-top: var(--s3); font-size: var(--text-sm); color: var(--muted); }
+
+/* --- 전/후 비교 ---------------------------------------------------------- */
+.vs { display: grid; gap: var(--s4); margin-top: var(--s6); }
+@media (min-width: 680px) { .vs { grid-template-columns: 1fr 1fr; gap: var(--s5); } }
+.vs__row { border-radius: 16px; padding: var(--s5); background: var(--surface); box-shadow: var(--shadow-screen); }
+.vs__row--bad  { background: var(--bg); box-shadow: none; }   /* 눌린 면 — 새 색을 만들지 않고 bg 로 */
+.vs__tag { font-size: var(--text-meta); font-weight: 700; color: var(--muted); }
+.vs__ask { margin-top: var(--s2); font-size: var(--text-base); font-weight: 700; }
+.vs__out { margin-top: var(--s3); font-size: var(--text-sm); color: var(--muted); }
+
+/* --- 여덟 장 표 ---------------------------------------------------------- */
+.chaps { margin-top: var(--s6); display: grid; gap: var(--s2); }
+.chaps li {
+  display: grid; grid-template-columns: 56px 1fr; gap: var(--s4); align-items: baseline;
+  padding: var(--s4) var(--s5); background: var(--surface); border-radius: 12px;
+}
+.chaps b { font-size: var(--text-meta); color: var(--accent-ink); }
+.chaps .t { font-weight: 700; }
+.chaps .r { display: block; font-size: var(--text-sm); color: var(--muted); margin-top: 2px; }
+
+/* --- 성장 줄 ------------------------------------------------------------- */
+.stages { display: grid; grid-auto-flow: column; gap: var(--s2); overflow-x: auto;
+          margin-top: var(--s6); padding-bottom: var(--s3); }
+.stages div { width: 88px; flex: none; text-align: center; }
+.stages span { display: grid; place-items: center; width: 88px; height: 88px;
+               background: var(--bg); border-radius: 16px; }
+.stages span svg { width: 70%; height: 70%; }
+.stages small { display: block; font-size: var(--text-meta); color: var(--muted); margin-top: var(--s2); }
+
+/* --- 약속 목록 ----------------------------------------------------------- */
+.promise { margin-top: var(--s5); display: grid; gap: var(--s3); }
+.promise li { position: relative; padding-left: 28px; font-size: var(--text-base); }
+.promise li::before {
+  content: ''; position: absolute; left: 0; top: .45em;
+  width: 16px; height: 9px; border-left: 3px solid var(--accent); border-bottom: 3px solid var(--accent);
+  transform: rotate(-45deg); border-radius: 1px;
+}
+
+/* --- 가격 ---------------------------------------------------------------- */
+.price { font-family: var(--font-display); font-weight: var(--w-bold); font-size: 40px; line-height: 1.1; }
+.price small { font-size: var(--text-base); font-weight: 500; color: var(--muted); }
+
+footer { padding: var(--s7) 0 var(--s8); }   /* T19 는 --line: none — 구분선을 긋지 않는다 */
+footer p { font-size: var(--text-sm); color: var(--muted); margin-top: var(--s3); }

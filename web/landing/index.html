@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko" data-skin="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 조수 키우기 — 숙제를 대신 해 주지 않는 AI</title>
+<meta name="description" content="초등 4~6학년이 AI를 쓰는 법을 배우는 게임. 배울수록 화면 속 조수가 실제로 달라집니다. 광고도 구독도 없고, 아이 정보를 묻지 않습니다.">
+<meta property="og:title" content="숙제를 대신 해 주지 않는 AI">
+<meta property="og:description" content="초등 4~6학년 AI 리터러시 학습 게임. 답을 주지 않고 다음 한 걸음만 줍니다.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@800&display=swap">
+<link rel="stylesheet" href="../styles/tokens.css">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+
+<!-- ===== 히어로 — 왼쪽 캐릭터 40 : 오른쪽 글 60 ======================== -->
+<section class="hero">
+  <div class="wrap hero__grid">
+    <div class="char" id="hero-char" aria-hidden="true"></div>
+    <div>
+      <p class="eyebrow">초등 4~6학년 · AI 쓰는 법</p>
+      <h1>숙제를 대신 해 주지 않는 AI</h1>
+      <p class="lead">아이가 AI를 <strong>쓰는 법</strong>을 배우는 게임입니다.
+        배울수록 화면 속 조수가 실제로 달라지고, 배운 방법으로 오늘 막힌 것을 걸음으로 쪼갭니다.</p>
+      <p class="sub">광고가 없습니다. 구독이 아닙니다. 로그인도, 아이 이름도 묻지 않습니다.</p>
+      <div class="cta">
+        <a class="btn" href="../index.html">1장 무료로 해 보기</a>
+        <a class="btn btn--ghost" href="#보호자">보호자가 먼저 보기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 부모가 진짜 묻는 것 =========================================== -->
+<section>
+  <div class="wrap">
+    <p class="eyebrow">먼저, 솔직하게</p>
+    <h2>"AI한테 숙제 시켜도 돼요?"</h2>
+    <p class="lead">막을 수는 없습니다. 아이들은 이미 씁니다.
+      문제는 쓰느냐 마느냐가 아니라 <strong>어떻게 쓰느냐</strong>입니다.</p>
+
+    <div class="vs">
+      <div class="vs__row vs__row--bad">
+        <span class="vs__tag">통째로 시키면</span>
+        <p class="vs__ask">"독후감 써 줘"</p>
+        <p class="vs__out">완성된 글을 받습니다. 아이는 그대로 베낍니다.
+          읽지도 않은 책의 감상문이 제출되고, 남는 것은 없습니다.</p>
+      </div>
+      <div class="vs__row">
+        <span class="vs__tag">쪼개서 물으면</span>
+        <p class="vs__ask">"어디까지 썼는지 말할게. 다음 한 걸음만 알려 줘"</p>
+        <p class="vs__out">다음에 할 일 한 줄을 받습니다. 쓰는 것은 아이입니다.
+          그래서 아이 글이 되고, 다음에는 혼자서도 그렇게 묻습니다.</p>
+      </div>
+    </div>
+    <p class="sub">이 게임은 두 번째를 연습시킵니다. 여덟 장 내내, 그리고 매일.</p>
+  </div>
+</section>
+
+<!-- ===== 세 가지 약속 ================================================== -->
+<section>
+  <div class="wrap">
+    <p class="eyebrow">그래서 이렇게 만들었습니다</p>
+    <h2>부모가 걱정하는 세 가지를, 기능으로 막았습니다</h2>
+    <div class="grid grid--3">
+      <div class="card">
+        <h3>베끼지 못합니다</h3>
+        <p>답을 주지 않습니다. 조수는 <strong>다음 한 걸음</strong>만 줍니다.
+          걸음 문장은 전부 "무엇을 해 봐"이고, 숙제의 답은 한 줄도 들어 있지 않습니다.</p>
+      </div>
+      <div class="card">
+        <h3>성장이 눈에 보입니다</h3>
+        <p>경험치 막대가 없습니다. 대신 조수의 <strong>겉모습·말·할 수 있는 일</strong>
+          세 가지가 같이 바뀝니다. 아이가 "뭐가 늘었는지" 말로 설명할 수 있습니다.</p>
+      </div>
+      <div class="card">
+        <h3>아이 정보를 가져가지 않습니다</h3>
+        <p>로그인이 없습니다. 이름·생년월일·학교·연락처를 묻지 않습니다.
+          아이가 쓴 글은 기기 밖으로 나가지 않습니다. 진행은 이 기기에만 남습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 여덟 장 ======================================================= -->
+<section>
+  <div class="wrap">
+    <p class="eyebrow">무엇을 배우나</p>
+    <h2>여덟 장. 한 장을 깰 때마다 조수가 하나씩 더 합니다</h2>
+    <ul class="chaps" id="chaps"></ul>
+    <p class="sub">1~5장은 외부 AI를 한 번도 부르지 않습니다. 기기 안에서 돌아갑니다.
+      6장에서만 조수가 실제로 한 번 움직이고, 그마저 횟수가 정해져 있습니다.</p>
+  </div>
+</section>
+
+<!-- ===== 조수가 자란다 ================================================= -->
+<section>
+  <div class="wrap">
+    <p class="eyebrow">보상</p>
+    <h2>알에서 시작해, 쓸수록 장비가 붙습니다</h2>
+    <p class="lead">크기는 그대로입니다. 달라지는 것은 장비이고,
+      장비 하나하나가 아이가 배운 한 가지입니다.</p>
+    <!-- 이 줄은 게임 화면 안의 모습이다. 그 스킨을 씌워 --bg 가 게임 배경이 되게 한다 -->
+    <div class="stages" id="stages" data-skin="game" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- ===== 가격 ========================================================== -->
+<section>
+  <div class="wrap">
+    <p class="eyebrow">가격</p>
+    <h2>1·2장은 무료. 그다음은 한 번만 냅니다</h2>
+    <div class="panel" style="margin-top:var(--s6)">
+      <p class="price">5,900<small>원 · 한 번</small></p>
+      <ul class="promise">
+        <li>구독이 아닙니다. 매달 빠져나가지 않습니다</li>
+        <li>광고가 없습니다. 확률형 보상(뽑기)도 없습니다</li>
+        <li>3장부터 8장까지 한 번에 열립니다. 추가 결제가 없습니다</li>
+        <li>먼저 1·2장을 끝까지 해 보고 결정하면 됩니다</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 보호자 ======================================================== -->
+<section id="보호자">
+  <div class="wrap">
+    <p class="eyebrow">보호자께</p>
+    <h2>확인하실 것만 모았습니다</h2>
+    <div class="grid grid--2">
+      <div class="card">
+        <h3>개인정보</h3>
+        <ul class="promise">
+          <li>로그인이 없습니다</li>
+          <li>이름·생년월일·학교·연락처를 묻지 않습니다</li>
+          <li>아이가 짓는 것은 조수 이름 하나뿐입니다</li>
+          <li>기기를 바꿀 때만 복구 코드를 씁니다. 코드도 서버를 거치지 않습니다</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>학습 방식</h3>
+        <ul class="promise">
+          <li>평소 학습에 시간 제한이 없습니다</li>
+          <li>틀려도 점수가 깎이지 않습니다. 벌이 없습니다</li>
+          <li>틀린 문제는 며칠 뒤에 다시 나옵니다</li>
+          <li>한 화면에 개념 하나만 둡니다</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cta">
+      <a class="btn" href="../index.html">1장 무료로 해 보기</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><strong>AI 조수 키우기</strong></p>
+    <p>이 게임은 자격·인증·급수를 주지 않습니다. 교육 효과를 수치로 주장하지 않습니다.
+      아이가 AI를 쓰는 법을 연습하는 자리입니다.</p>
+  </div>
+</footer>
+
+<script src="../js/art.js"></script>
+<script src="../data/chapters.js"></script>
+<script>
+/* 앱과 같은 코드에서 그린다 — 소개와 본편의 캐릭터가 다르면 그건 다른 제품이다 */
+(function () {
+  'use strict';
+  var hero = document.getElementById('hero-char');
+  hero.innerHTML = Art.guide(8) + '<div class="char__shadow"></div>';
+
+  /* 장 목록은 chapters.js 에서 그대로 읽는다. 소개 글에 숫자를 따로 적어 두면 어긋난다 */
+  var ul = document.getElementById('chaps');
+  Chapters.LIST.forEach(function (c) {
+    var li = document.createElement('li');
+    var b = document.createElement('b'); b.textContent = c.no + '장';
+    var d = document.createElement('div');
+    var t = document.createElement('span'); t.className = 't'; t.textContent = c.title;
+    var r = document.createElement('span'); r.className = 'r'; r.textContent = '조수가 — ' + c.reward;
+    d.appendChild(t); d.appendChild(r);
+    li.appendChild(b); li.appendChild(d); ul.appendChild(li);
+  });
+
+  var row = document.getElementById('stages');
+  var cap = ['알', '깨어남', '기억', '헤드셋', '돋보기', '방패', '공구벨트', '기획 모자', '점검판'];
+  for (var s = 0; s <= 8; s++) {
+    var d2 = document.createElement('div');
+    var sp = document.createElement('span'); sp.innerHTML = Art.emblem(s);
+    var sm = document.createElement('small'); sm.textContent = s + '단계 · ' + cap[s];
+    d2.appendChild(sp); d2.appendChild(sm); row.appendChild(d2);
+  }
+})();
+</script>
+</body>
+</html>

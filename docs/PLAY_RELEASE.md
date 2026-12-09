@@ -191,6 +191,6 @@ node tools/make-icons.js
 - [ ] `LIMIT_GLOBAL_DAILY` 를 의도한 값으로 정했는가
 - [ ] 영수증 검증을 붙였는가
 - [ ] `ALLOW_ORIGIN` 에 앱 오리진이 들어갔는가
-- [ ] `node tools/verify.js` 20/20
+- [ ] `node tools/verify.js` 28/28
 - [ ] `node tools/design-check.js` 21/21
 - [ ] 실제 기기에서 세로 화면 확인 (`tools/verify.js` 는 320~430px 을 본다)
