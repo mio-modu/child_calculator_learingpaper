@@ -107,7 +107,7 @@
     { stage: 5, title: '지키는 {name}', got: '안 되는 일을 거절한다' },
     { stage: 6, title: '일하는 {name}', got: '시킨 일을 해낸다' },
     { stage: 7, title: '함께 만드는 {name}', got: '기획서를 함께 쓴다' },
-    { stage: 8, title: '쪼개 주는 {name}', got: '내 숙제를 걸음으로 쪼갠다' }
+    { stage: 8, title: '쪼개 주는 {name}', got: '막힌 것을 걸음으로 쪼갠다' }
   ];
 
   /* 대사 — 단계마다 말투가 다르다. 같은 상황에서 다른 문장이 나온다. */
@@ -161,7 +161,7 @@
       boss:  ['끝까지 같이 가자.']
     },
     8: {
-      home:  ['오늘 숙제 뭐야? 쪼개 줄게.', '대신 해 주진 않아. 다음 한 걸음만 줄게.'],
+      home:  ['오늘은 뭐가 막혔어? 쪼개 줄게.', '대신 해 주진 않아. 다음 한 걸음만 줄게.'],
       right: ['그거야. 그 걸음부터 하면 돼.'],
       wrong: ['괜찮아. 걸음을 더 작게 쪼개 보자.'],
       boss:  ['한 걸음씩 가자.']
@@ -197,6 +197,14 @@
     /* 아직 안 열린 것 중 가장 가까운 하나. 없으면 null */
     nextExtra: function (runs) {
       for (var i = 0; i < EXTRA.length; i++) if ((runs | 0) < EXTRA[i].need) return EXTRA[i];
+      return null;
+    },
+    /* 다음 기술까지 몇 번 남았나 — { e, left }. 다 열었으면 null.
+       이름만 보여 주면 '언젠가'가 되고, 남은 횟수를 보여 줘야 '한 번 더'가 된다 */
+    untilNext: function (runs) {
+      for (var i = 0; i < EXTRA.length; i++) {
+        if ((runs | 0) < EXTRA[i].need) return { e: EXTRA[i], left: EXTRA[i].need - (runs | 0) };
+      }
       return null;
     },
     stageInfo: function (s) { return STAGES[Math.max(0, Math.min(MAX, s | 0))]; },

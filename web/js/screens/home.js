@@ -62,10 +62,10 @@
     var st = State.chap(c.no);
     var open = State.isOpen(c.no);
     var reason = State.lockReason(c.no);
-    /* 8장은 깨고 끝나는 장이 아니다. 끝낸 숙제 건수를 대신 보여 준다 */
+    /* 8장은 깨고 끝나는 장이 아니다. 불러낸 횟수를 대신 보여 준다 */
     var runs = c.repeat ? State.ch8Runs() : 0;
     var sub = c.repeat && open
-              ? (runs ? '숙제 ' + runs + '건 끝냄 · 언제든 또 써' : '오늘 숙제부터 써 보자')
+              ? (runs ? runs + '번 불러냄 · 언제든 또 불러' : '막혔을 때 불러내 봐')
             : st.cleared ? '깼다 · ' + c.reward
             : open ? (c.no <= 5 ? '마디 ' + st.steps.length + '개 지남' : '해 볼 수 있다')
             : reason === 'pay' ? '3장부터 열기 필요'
