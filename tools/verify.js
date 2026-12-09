@@ -93,16 +93,36 @@ async function clickText(p, sel, text) {
   await p.waitForTimeout(300);
 
   const steps = await p.evaluate(() => Chapters.content(1).steps.length);
+  const noteLines = [];                       // 마디마다 수첩 줄이 하나씩 늘어야 한다
   for (let s = 0; s < steps; s++) {
     await clickText(p, '.btn', '문제 풀기');
     await p.waitForTimeout(250);
     const n = await p.evaluate((s) => Chapters.content(1).steps[s].qids.length, s);
     for (let i = 0; i < n; i++) await answer(p, true);
+    noteLines.push(await p.locator('#stage .rec li').count());
     await clickText(p, '.btn', s === steps - 1 ? '보스전으로' : '다음 마디');
     await p.waitForTimeout(260);
   }
   const atGate = await p.textContent('.card h2');
   mark(1.1, '1장 마디 7개를 끝까지 지났다', /시험|보스|말 알아듣기/.test(atGate), atGate.trim());
+
+  /* 마디마다 보상이 있어야 한다 — 장 단위로만 주면 네 문항 내내 아무 일도 안 일어난다 */
+  const notesOk = noteLines.every((v, i) => v === i + 1);
+  mark(12.1, '마디를 지날 때마다 조수 수첩에 한 줄이 늘어난다',
+       notesOk, '회차별 줄 수 ' + noteLines.join('→'));
+
+  const missing = await p.evaluate(() => {
+    const out = [];
+    [1, 2, 3, 4, 5].forEach((n) => {
+      (Chapters.content(n).steps || []).forEach((s) => { if (!s.note) out.push(s.id); });
+    });
+    return out;
+  });
+  const stepTotal = await p.evaluate(() =>
+    [1, 2, 3, 4, 5].reduce((a, n) => a + Chapters.content(n).steps.length, 0));
+  mark(12.2, '1~5장 모든 마디에 수첩 한 줄이 있다',
+       missing.length === 0, missing.length ? '빠진 마디 ' + missing.join(', ')
+                                            : stepTotal + '개 마디 전부 있음');
 
   /* ===== 2) 보스전: 시간이 흐르고, 실패해도 보스전만 다시 =============== */
   await clickText(p, '.btn', '보스전 시작');

@@ -13,7 +13,7 @@
 ```bash
 node server/server.js &
 LIMIT_GLOBAL_DAILY=0 PORT=8788 node server/server.js &
-node tools/verify.js        # 완료 기준 + 8장 → 26/26 이어야 한다
+node tools/verify.js        # 완료 기준 + 8장 + 수첩 → 28/28 이어야 한다
 node tools/design-check.js  # 유형 구도·깊이 → 21/21 이어야 한다
 python3 tools/contrast.py   # 대비 4.5
 node tools/check-stems.js   # 6장 어미
@@ -121,6 +121,19 @@ App.register('이름', { skin: 'game' | 'guide', title: '…', view: function (p
 
 게임 화면은 `game`(T11), 소개·보호자는 `guide`(T19). 스킨이 테마를 고정한다 —
 `prefers-color-scheme` 을 읽지 않는다. `index.html` 에 `<script>` 한 줄을 더하는 것을 잊지 않는다.
+
+## 마디를 더할 때 — 수첩 한 줄이 따라온다
+
+`chN.js` 의 `steps[]` 에 마디를 더하면 **`note` 한 줄을 반드시 같이 쓴다.**
+`verify.js` 12.2 가 1~5장 서른다섯 마디를 세서 빠진 것을 잡는다.
+
+- 조수의 목소리로, 그 마디에서 **알게 된 한 가지**를 쓴다 (28자 안쪽)
+- 이건 경험치 바가 아니다. 늘어나는 건 숫자가 아니라 **조수가 알게 된 말**이고,
+  성장(외형·대사·능력 셋)은 그대로 장 단위다. 수첩은 그 아래 층이다
+- 따로 저장하지 않는다. 지난 마디 id 로 `steps` 에서 그대로 읽는다
+
+**왜 필요한가** — 장 단위로만 보상을 주면 네 문항을 푸는 동안 아무 일도 안 일어난다.
+문제를 맞히는 것 자체는 재미가 아니라 과제다. 보상 간격을 마디로 줄인다.
 
 ## 문항을 더할 때
 

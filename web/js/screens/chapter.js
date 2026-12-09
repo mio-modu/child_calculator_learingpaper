@@ -106,20 +106,52 @@
     return root;
   }
 
+  /* --- 조수 수첩 -----------------------------------------------------------
+     마디를 하나 지날 때마다 조수가 수첩에 한 줄 적는다. 그게 쌓여 장 끝의 능력이 된다.
+
+     장 단위 보상만 있으면 네 문항을 푸는 동안 아무 일도 안 일어난다 —
+     문제를 맞히는 것 자체는 재미가 아니라 과제다. 보상 간격을 마디로 줄인다.
+
+     이것은 경험치 바가 아니다. 늘어나는 건 숫자가 아니라 **조수가 알게 된 말**이고,
+     성장(외형·대사·능력 셋)은 그대로 장 단위로 둔다. 수첩은 그 아래 층이다.
+     따로 저장하지 않는다 — 지난 마디 id 로 steps 에서 그대로 읽는다. */
+  function noteBook(ch, justId) {
+    var saved = State.chap(ch.no).steps;
+    var got = ch.steps.filter(function (s) { return saved.indexOf(s.id) >= 0; });
+    var left = ch.steps.length - got.length;
+    var reward = (Chapters.byNo(ch.no) || {}).reward || '';
+    return el('div', { class: 'card' }, [
+      el('div', { class: 'slot__label', text: '조수 수첩' }),
+      el('ul', { class: 'rec' }, got.map(function (s) {
+        return el('li', { class: s.id === justId ? 'grow-burst' : '', text: s.note || s.title });
+      })),
+      el('p', { class: 't-meta', style: 'margin-top:8px', text: left
+        ? '앞으로 ' + left + '줄. 다 적으면 — 「' + reward + '」'
+        : '수첩을 다 채웠어. 진짜로 되는지는 보스전에서 확인하자.' })
+    ]);
+  }
+
   /* --- 마디 완료 ---------------------------------------------------------- */
   function stepDoneView(ch, idx) {
     State.stepDone(ch.no, ch.steps[idx].id);
+    var step = ch.steps[idx];
     var last = idx >= ch.steps.length - 1;
     var root = el('div', {});
     root.appendChild(head(ch, '마디 ' + (idx + 1) + ' 끝'));
     var box = body(root);
     box.appendChild(stepsBar(ch, idx));
-    box.appendChild(el('div', { class: 'card' }, [
-      el('h2', { class: 't-lg display', text: ch.steps[idx].title + ' — 지났어' }),
-      el('p', { class: 't-base', text: '맞힌 문제 ' + S.ok + '개' +
-        (S.no > 0 ? ' · 다시 볼 문제 ' + S.no + '개' : '') }),
-      S.no > 0 ? el('p', { class: 't-sm muted', text: '틀린 문제는 며칠 뒤에 다시 낼 거야. 지금은 그냥 넘어가도 돼.' }) : null
+
+    /* 조수가 방금 적은 줄을 먼저 말한다. 점수표보다 이게 먼저여야 한다 */
+    box.appendChild(el('div', { class: 'say' }, [
+      el('div', { html: Art.face(State.get().stage) }),
+      el('p', { text: step.note || (step.title + ' — 지났어') })
     ]));
+    box.appendChild(noteBook(ch, step.id));
+
+    /* 점수는 작게 둔다. 이 화면의 주인공은 수첩이지 채점표가 아니다.
+       '다시 볼 문제 3개' 가 제목만 한 크기로 뜨면, 벌이 없다고 해 놓고 벌처럼 읽힌다 */
+    box.appendChild(el('p', { class: 't-meta', text: '맞힌 문제 ' + S.ok + '개' +
+      (S.no > 0 ? ' · 다시 볼 문제 ' + S.no + '개 — 며칠 뒤에 다시 낼게. 그냥 넘어가도 돼.' : '') }));
     box.appendChild(el('div', { class: 'btn-zone' }, [
       el('button', {
         class: 'btn btn--block', type: 'button',
@@ -148,6 +180,8 @@
       el('div', { html: Art.face(State.get().stage) }),
       el('p', { text: Growth.say(State.get().stage, 'boss', 0) })
     ]));
+    /* 수첩을 다시 보여 준다 — 보스전은 '적어 둔 걸 진짜 아는지' 확인하는 자리다 */
+    box.appendChild(noteBook(ch, null));
     box.appendChild(el('div', { class: 'btn-zone' }, [
       el('button', {
         class: 'btn btn--block', type: 'button',

@@ -78,7 +78,7 @@ docs/           아래 문서들
 ```bash
 node server/server.js &
 LIMIT_GLOBAL_DAILY=0 PORT=8788 node server/server.js &   # 전체 상한 소진 상황
-node tools/verify.js        # 완료 기준 10개 + 8장 → 26/26
+node tools/verify.js        # 완료 기준 10개 + 8장 + 수첩 → 28/28
 node tools/design-check.js  # 유형 구도·깊이 실측 → 21/21
 python3 tools/contrast.py   # 대비 4.5
 node tools/check-stems.js   # 6장 말투 어미가 비문이 되지 않는지
