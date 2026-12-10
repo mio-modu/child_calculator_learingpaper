@@ -203,7 +203,8 @@ App.register('이름', { skin: 'game' | 'guide', title: '…', view: function (p
 - 함수는 **하나뿐이다.** `api/assist.js` 는 `server/api/assist.js` 를 부르는 한 줄이다 —
   로컬 서버와 운영이 같은 파일을 쓴다. 두 벌로 갈라 놓지 않는다
 - **`UPSTASH_REDIS_REST_URL`·`_TOKEN` 없이 운영에 올리지 않는다.**
-  서버리스는 요청마다 다른 인스턴스라 메모리로 세면 전체 하루 상한이 인스턴스 수만큼 늘어난다
+  서버리스는 요청마다 다른 인스턴스라 메모리로 세면 전체 하루 상한이 인스턴스 수만큼 늘어난다.
+  안 붙어도 서버는 멀쩡히 뜨므로 `node tools/check-store.js` 로 **눌러서** 확인한다
 - 주소는 `web/config.js` 한 줄이다. 웹은 비우고 앱 빌드만 절대 주소를 넣는다.
   **덮어쓰지 않는다** (`w.ASSIST_ENDPOINT || ''`) — `verify.js` 가 이 파일보다 먼저 주소를 꽂는다
 

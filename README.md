@@ -86,6 +86,12 @@ python3 tools/contrast.py   # 대비 4.5
 node tools/check-stems.js   # 6장 말투 어미가 비문이 되지 않는지
 ```
 
+배포 전에는 하나 더 — 공유 저장소가 진짜 붙었는지 본다 (안 붙어도 서버는 뜬다).
+
+```bash
+UPSTASH_REDIS_REST_URL=... UPSTASH_REDIS_REST_TOKEN=... node tools/check-store.js
+```
+
 ## 문서
 
 | 문서 | 무엇 |

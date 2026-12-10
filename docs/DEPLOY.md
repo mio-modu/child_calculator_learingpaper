@@ -60,13 +60,35 @@ Vercel → Project → Settings → Environment Variables.
 
 ### Upstash 를 빼먹으면 생기는 일
 
-서버리스는 요청마다 다른 인스턴스에서 돈다. 메모리로 세면 **전체 하루 상한이
-인스턴스 수만큼 늘어난다.** `server/lib/store.js` 가 뜰 때 경고를 찍지만,
-경고는 돈을 막지 못한다. 운영 배포 전에 넣는다.
+**안 붙어도 서버는 멀쩡히 뜬다.** 메모리로 조용히 돌아간다 — 그래서 위험하다.
+서버리스는 요청마다 다른 인스턴스에서 돌고, 메모리로 세면 **전체 하루 상한이
+인스턴스 수만큼 늘어난다.** `server/lib/store.js` 가 경고를 찍지만 경고는 돈을 막지 못한다.
 
-Upstash → Redis → Create database → REST API 칸의 `UPSTASH_REDIS_REST_URL` 과
-`UPSTASH_REDIS_REST_TOKEN` 을 그대로 복사한다. 무료 등급으로 충분하다 —
-저장하는 것은 **숫자와 캐시 문장뿐**이고 아이가 쓴 글은 올라가지 않는다.
+#### 만드는 순서
+
+1. [upstash.com](https://upstash.com) 로그인 (GitHub 계정이면 가입 절차가 없다)
+2. **Redis** → `Create Database`
+3. 이름은 아무거나. 리전은 **도쿄(ap-northeast-1)** — 베르셀 도쿄와 가깝다
+4. 종류는 **Regional**. Global 은 복제본마다 돈이 붙는다
+5. 만들어진 데이터베이스 화면에서 **Connect** → **REST** 칸을 연다
+6. 거기 있는 `UPSTASH_REDIS_REST_URL` 과 `UPSTASH_REDIS_REST_TOKEN` 두 줄을 그대로 복사
+
+무료 등급의 하루·한 달 한도는 Upstash 가 종종 바꾼다. 쓰기 전에
+[요금 페이지](https://upstash.com/pricing)에서 지금 숫자를 본다.
+우리 쪽 사용량은 자유 입력 1회에 명령 네댓 개이고, 그 위에 하루 2,000회 상한이 걸려 있다.
+
+#### 붙었는지 눌러 본다
+
+```bash
+UPSTASH_REDIS_REST_URL=... UPSTASH_REDIS_REST_TOKEN=... node tools/check-store.js
+```
+
+`저장소 = redis` 로 시작해 다섯 줄이 전부 `OK` 면 된 것이다.
+`저장소 = memory` 면 값이 안 읽힌 것이다 — 따옴표나 줄바꿈이 섞이지 않았는지 본다.
+쓰는 키는 `__check:*` 하나뿐이고 60초 뒤에 사라진다.
+
+저장하는 것은 **숫자와 캐시 문장뿐**이다. 캐시 키는 해시이고,
+아이가 쓴 글은 여기에도 올라가지 않는다.
 
 ---
 
