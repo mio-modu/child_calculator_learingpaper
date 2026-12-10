@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "web",
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/landing", "destination": "/landing/index.html" }
+  ],
   "functions": {
     "api/assist.js": {
       "maxDuration": 30,

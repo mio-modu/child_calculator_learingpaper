@@ -106,8 +106,25 @@ curl -s https://<도메인>/api/assist -X POST -H 'content-type: application/jso
 - 둘째 줄이 `{"ok":false,...}` 로 **JSON** 이 오면 함수가 붙었다.
   HTML 이 오면 `api/assist.js` 가 뿌리에 없는 것이다
 - 브라우저로 열어 1장을 한 마디 풀어 본다. 여기까지는 키 없이도 돌아간다
+- **공유 저장소가 붙었는지는 밖에서 확인할 수 있다** — 브라우저 주소창에
+  `/api/assist?device=` 와 열여덟 자 이상의 아무 글자를 붙여 열면
+  `"store":"redis"` 가 보인다. `"memory"` 면 환경변수가 안 붙은 것이다
 - 6장 자유 입력을 한 번 눌러 본다. 키가 붙었으면 문장이 오고,
   안 붙었으면 "지금은 조수를 부를 수 없어요" 가 온다 — **흰 화면이 아니라 문장이어야 한다**
+
+### 실제로 올려 보고 걸린 것 — 주소 끝의 `/`
+
+베르셀은 `web/landing/index.html` 을 `/landing` 으로 **저절로 이어 주지 않는다.**
+`/landing/index.html` 만 열리고 `/landing` 과 `/landing/` 은 404 였다.
+`vercel.json` 의 `rewrites` 한 줄과 `trailingSlash: false` 가 그걸 메운다.
+
+### curl 이 403 으로 막히는 것은 고장이 아니다
+
+응답 헤더에 `x-vercel-mitigated: challenge` 가 있으면 베르셀의 봇 차단이다.
+본문에는 멀쩡한 우리 HTML 이 들어 있다. **브라우저로 열면 200 이다.**
+`curl` 결과만 보고 배포가 깨졌다고 판단하지 않는다 — 브라우저로 한 번 더 본다.
+
+정적 파일(`.css`, `.js`)은 차단되지 않아서, 그쪽이 200 이면 배포 자체는 올라간 것이다.
 
 ---
 
