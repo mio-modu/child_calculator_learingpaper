@@ -49,7 +49,11 @@ async function answer(p, correct) {
     }
   }
   await p.waitForTimeout(260);
-  // 해설을 읽고 '다음' 을 눌러야 넘어간다 (평소 학습에는 시간 제한이 없다)
+  /* 평소 학습은 다시 고를 수 있다 — 일부러 틀린 뒤에도 문항이 그대로 열려 있다.
+     그래서 정답까지 한 번 더 눌러 줘야 넘어간다. 복습 큐는 '한 번에 맞혔나'로
+     정해지므로, 이렇게 눌러도 이 문항은 여전히 다시 볼 문제로 남는다. */
+  if (!correct && await p.$('.q .again')) { await answer(p, true); return; }
+  // 해설을 읽고 '다음' 을 눌러야 넘어간다 (평소 학습에는 멈추는 시간 제한이 없다)
   const next = await p.$('.q .btn-zone .btn');
   if (next) { await next.click(); await p.waitForTimeout(220); }
   else await p.waitForTimeout(1800);   // 보스전은 자동으로 넘어간다

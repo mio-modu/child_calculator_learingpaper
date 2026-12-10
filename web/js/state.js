@@ -33,7 +33,7 @@
   }
 
   function chBlank() {
-    return { steps: [], q: {}, boss: { cleared: false, tries: 0, bestLeft: null }, cleared: false };
+    return { steps: [], q: {}, best: {}, boss: { cleared: false, tries: 0, bestLeft: null }, cleared: false };
   }
 
   var s = null;
@@ -67,6 +67,19 @@
     var g = get();
     if (!g.ch[n]) g.ch[n] = chBlank();
     return g.ch[n];
+  }
+
+  /* --- 마디 점수 ----------------------------------------------------------
+     마디를 다시 풀 수 있는 이유를 만든다. 지난 점수를 넘으면 그게 보상이다.
+     이것은 경험치가 아니다 — 성장(외형·대사·능력)은 그대로 장 단위다. */
+  function stepScore(n, stepId, pts) {
+    var c = chap(n);
+    if (!c.best) c.best = {};
+    var was = c.best[stepId] | 0;
+    var isNew = pts > was;
+    if (isNew) c.best[stepId] = pts;
+    save();
+    return { best: c.best[stepId] | 0, was: was, isNew: isNew && was > 0, first: was === 0 };
   }
 
   /* --- 해금 ------------------------------------------------------------- */
@@ -295,7 +308,7 @@
 
   w.State = {
     load: load, save: save, get: get, now: now, reset: reset,
-    chap: chap, isOpen: isOpen, lockReason: lockReason, needsUnlock: needsUnlock,
+    chap: chap, stepScore: stepScore, isOpen: isOpen, lockReason: lockReason, needsUnlock: needsUnlock,
     isFree: isFree, isPaid: isPaid, unlock: unlock,
     answer: answer, stepDone: stepDone,
     dueReviews: dueReviews, reviewCount: reviewCount, removeReview: removeReview,

@@ -510,6 +510,10 @@
 }
 [data-skin="game"] .verdict.is-ok b { color: var(--accent); }
 [data-skin="game"] .verdict.is-no b { color: var(--muted); }
+[data-skin="game"] .verdict__pts {
+  font-size: var(--text-meta); font-weight: var(--w-mid);
+  font-family: var(--font-body); color: var(--accent);
+}
 [data-skin="game"] .verdict__combo {
   font-size: var(--text-meta); font-weight: var(--w-mid);
   font-family: var(--font-body);
@@ -521,4 +525,43 @@
 [data-skin="game"] .grade {
   font-family: var(--font-display); font-weight: var(--w-bold);
   font-size: var(--text-lg); color: var(--ink); margin: 0;
+}
+
+/* --- 보너스 시간 ---------------------------------------------------------
+   보스전 타이머와 **다른 물건**이다. 보스전은 다 되면 끝나고, 이건 배지만 꺼진다.
+   그래서 생김새도 다르다 — 숫자를 크게 쓰지 않고 한 줄로 눕힌다.
+   큰 숫자가 째깍거리면 그 자체가 압박이 된다. */
+[data-skin="game"] .bonus {
+  display: flex; align-items: center; gap: var(--s2);
+  font-size: var(--text-meta); color: var(--muted);
+}
+[data-skin="game"] .bonus__label { white-space: nowrap; }
+[data-skin="game"] .bonus__bar {
+  flex: 1; height: 8px; border-radius: var(--r-badge);
+  background: var(--surface); overflow: hidden;
+}
+[data-skin="game"] .bonus__fill {
+  display: block; height: 100%; width: 100%;
+  background: var(--accent); transition: width 1s linear;
+}
+[data-skin="game"] .bonus__num { color: var(--accent); font-variant-numeric: tabular-nums; }
+[data-skin="game"] .bonus.is-over .bonus__fill { background: var(--muted); }
+[data-skin="game"] .bonus.is-over .bonus__num { color: var(--muted); }
+
+/* 다시 골라 보라는 한 줄. 붉지 않다 — 이건 경고가 아니라 안내다 */
+[data-skin="game"] .again {
+  font-size: var(--text-sm); color: var(--muted); margin: 0;
+}
+
+/* 마디 끝 점수표 */
+[data-skin="game"] .score__row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3);
+}
+[data-skin="game"] .score__now {
+  font-family: var(--font-display); font-weight: var(--w-bold);
+  font-size: var(--text-2xl); color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+[data-skin="game"] .score__new {
+  font-size: var(--text-sm); font-weight: var(--w-mid); color: var(--accent); margin: 0;
 }

@@ -51,6 +51,7 @@
       stage: State.get().stage,
       fast: true,
       streak: T.streak,
+      score: false,     /* 보스전은 점수가 아니라 통과·실패로만 말한다 */
       onDone: function (correct) {
         if (T.phase !== 'play') return;
         State.answer(T.ch.no, qid, correct);

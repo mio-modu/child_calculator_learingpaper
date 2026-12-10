@@ -78,7 +78,9 @@
     box.appendChild(el('div', { class: 'btn-zone' }, [
       el('button', {
         class: 'btn btn--block', type: 'button',
-        onclick: function () { S.phase = 'quiz'; S.qi = 0; S.ok = 0; S.no = 0; S.streak = 0; render(); }
+        onclick: function () {
+          S.phase = 'quiz'; S.qi = 0; S.ok = 0; S.no = 0; S.streak = 0; S.pts = 0; render();
+        }
       }, ['문제 풀기 (' + step.qids.length + '개)'])
     ]));
     return root;
@@ -90,17 +92,22 @@
     var qid = step.qids[S.qi];
     var q = ch.questions[qid];
     var root = el('div', {});
-    /* 맞힌 개수를 상시 보여 준다. 끝나고서야 알려 주면 푸는 동안은 깜깜하다 */
+    /* 점수를 상시 보여 준다. 끝나고서야 알려 주면 푸는 동안은 깜깜하다 */
     root.appendChild(head(ch, '마디 ' + (idx + 1) + ' · 문제 ' + (S.qi + 1) + '/' + step.qids.length +
-      ' · 맞힌 개수 ' + S.ok));
+      ' · ' + S.pts + '점'));
     var box = body(root);
     box.appendChild(stepsBar(ch, idx));
     box.appendChild(Quiz.render(q, {
       stage: State.get().stage,
       streak: S.streak,
-      onDone: function (correct) {
-        State.answer(ch.no, qid, correct);
-        if (correct) { S.ok++; S.streak++; } else { S.no++; S.streak = 0; }
+      retry: true,      /* 평소 학습은 몇 번이든 다시 고른다 */
+      timed: true,      /* 시간은 보너스일 뿐 — 다 되어도 문항은 그대로 있다 */
+      onDone: function (correct, info) {
+        /* 복습 큐는 '한 번에 맞혔나'로 정한다. 다시 골라 맞힌 것은 아직 몸에 안 붙었다 */
+        State.answer(ch.no, qid, info.clean);
+        if (info.clean) S.ok++; else S.no++;
+        S.pts += info.pts | 0;
+        S.streak = (info.clean && info.inTime) ? S.streak + 1 : 0;
         S.qi++;
         if (S.qi >= step.qids.length) { S.phase = 'stepdone'; }
         render();
@@ -134,6 +141,27 @@
     ]);
   }
 
+  /* --- 점수표 --------------------------------------------------------------
+     이 마디를 **다시 풀 이유**를 만든다. 지난 점수를 넘는 것이 보상이다.
+     경험치 바가 아니다 — 성장(외형·대사·능력 셋)은 그대로 장 단위로 둔다.
+     여기 숫자는 이 마디 안에서만 산다. */
+  function scoreCard(S, rec) {
+    var kids = [
+      el('div', { class: 'score__row' }, [
+        el('span', { class: 'slot__label', text: '이번 점수' }),
+        el('b', { class: 'score__now', text: (S.pts | 0) + '점' })
+      ])
+    ];
+    if (rec.first) {
+      kids.push(el('p', { class: 't-meta', text: '이게 이 마디의 첫 기록이야. 다시 풀면 넘을 수 있어.' }));
+    } else if (rec.isNew) {
+      kids.push(el('p', { class: 'score__new', text: '최고 기록 경신! 지난번은 ' + rec.was + '점이었어.' }));
+    } else {
+      kids.push(el('p', { class: 't-meta', text: '최고 기록 ' + rec.best + '점 — 다시 풀면 넘을 수 있어.' }));
+    }
+    return el('div', { class: 'card score' }, kids);
+  }
+
   /* --- 마디 완료 ---------------------------------------------------------- */
   function stepDoneView(ch, idx) {
     State.stepDone(ch.no, ch.steps[idx].id);
@@ -158,9 +186,12 @@
        대신 **말 한 줄은 성적에 따라 달라진다.** 네 문제를 다 맞힌 아이와
        한 문제를 맞힌 아이에게 같은 문장을 주면 둘 다 아무 말도 못 들은 것이 된다.
        낮은 쪽도 "분발해"가 아니라 "다시 볼 수 있어"다 — 벌이 아니라 다음 차례다. */
+    var rec = State.stepScore(ch.no, step.id, S.pts | 0);
     box.appendChild(el('p', { class: 'grade', text: Quiz.grade(S.ok, S.ok + S.no) }));
-    box.appendChild(el('p', { class: 't-meta', text: '맞힌 문제 ' + S.ok + '개' +
-      (S.no > 0 ? ' · 다시 볼 문제 ' + S.no + '개 — 며칠 뒤에 다시 낼게. 그냥 넘어가도 돼.' : '') }));
+    box.appendChild(scoreCard(S, rec));
+    box.appendChild(el('p', { class: 't-meta', text: S.no > 0
+      ? '다시 볼 문제 ' + S.no + '개 — 며칠 뒤에 다시 낼게. 그냥 넘어가도 돼.'
+      : '다시 볼 문제는 없어.' }));
     box.appendChild(el('div', { class: 'btn-zone' }, [
       el('button', {
         class: 'btn btn--block', type: 'button',
@@ -220,7 +251,11 @@
         el('span', {}, [
           el('span', { class: 'chap__t', text: s.title }),
           el('br'),
-          el('span', { class: 'chap__s', text: done ? '지났어 · 다시 볼 수 있어' : '문제 ' + s.qids.length + '개' })
+          el('span', { class: 'chap__s', text: done
+            ? ((State.chap(ch.no).best || {})[s.id]
+                ? '최고 ' + (State.chap(ch.no).best || {})[s.id] + '점 · 다시 풀어 넘어 봐'
+                : '지났어 · 다시 볼 수 있어')
+            : '문제 ' + s.qids.length + '개' })
         ]),
         el('span', { class: done ? 'badge' : 'badge badge--locked', text: done ? '완료' : '－' })
       ]);

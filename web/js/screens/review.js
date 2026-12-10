@@ -56,9 +56,12 @@
     b2.appendChild(Quiz.render(found.q, {
       stage: State.get().stage,
       streak: R.streak,
-      onDone: function (correct) {
-        State.answer(found.ch, item.qid, correct);
-        if (correct) { R.ok++; R.streak = (R.streak | 0) + 1; } else { R.no++; R.streak = 0; }
+      retry: true,
+      score: false,     /* 복습은 점수를 겨루는 자리가 아니다 */
+      onDone: function (correct, info) {
+        /* 한 번에 맞혀야 큐에서 빠진다. 다시 골라 맞힌 것은 아직 몸에 안 붙었다 */
+        State.answer(found.ch, item.qid, info.clean);
+        if (info.clean) { R.ok++; R.streak = (R.streak | 0) + 1; } else { R.no++; R.streak = 0; }
         R.i++;
         paint();
       }
