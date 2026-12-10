@@ -123,7 +123,7 @@
     return el('div', { class: 'card' }, [
       el('div', { class: 'slot__label', text: '조수 수첩' }),
       el('ul', { class: 'rec' }, got.map(function (s) {
-        return el('li', { class: s.id === justId ? 'grow-burst' : '', text: s.note || s.title });
+        return el('li', { class: s.id === justId ? 'is-new' : '', text: s.note || s.title });
       })),
       el('p', { class: 't-meta', style: 'margin-top:8px', text: left
         ? '앞으로 ' + left + '줄. 다 적으면 — 「' + reward + '」'
@@ -141,10 +141,11 @@
     var box = body(root);
     box.appendChild(stepsBar(ch, idx));
 
-    /* 조수가 방금 적은 줄을 먼저 말한다. 점수표보다 이게 먼저여야 한다 */
+    /* 조수는 '적었다'고만 말한다. 적은 내용은 바로 아래 수첩에 있다 —
+       같은 문장을 말풍선과 수첩에 두 번 쓰면 수첩이 메아리로 읽힌다 */
     box.appendChild(el('div', { class: 'say' }, [
       el('div', { html: Art.face(State.get().stage) }),
-      el('p', { text: step.note || (step.title + ' — 지났어') })
+      el('p', { text: '방금 걸 수첩에 적어 뒀어.' })
     ]));
     box.appendChild(noteBook(ch, step.id));
 

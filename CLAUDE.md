@@ -167,6 +167,18 @@ App.register('이름', { skin: 'game' | 'guide', title: '…', view: function (p
   accent(#2C7BE5) 위는 흰 글자도 남색 글자도 대비 4.2 밖에 안 나온다 (실측)
 - `file://` 에서도 열려야 한다. 고친 뒤 한 번 열어 본다
 
+## 배포 (`vercel.json` · `api/assist.js`)
+
+`docs/DEPLOY.md` 가 절차다. 구조만 적어 둔다.
+
+- **베르셀은 `web/` 을 그대로 뿌린다** (`outputDirectory`). 빌드 과정은 여전히 없다
+- 함수는 **하나뿐이다.** `api/assist.js` 는 `server/api/assist.js` 를 부르는 한 줄이다 —
+  로컬 서버와 운영이 같은 파일을 쓴다. 두 벌로 갈라 놓지 않는다
+- **`UPSTASH_REDIS_REST_URL`·`_TOKEN` 없이 운영에 올리지 않는다.**
+  서버리스는 요청마다 다른 인스턴스라 메모리로 세면 전체 하루 상한이 인스턴스 수만큼 늘어난다
+- 주소는 `web/config.js` 한 줄이다. 웹은 비우고 앱 빌드만 절대 주소를 넣는다.
+  **덮어쓰지 않는다** (`w.ASSIST_ENDPOINT || ''`) — `verify.js` 가 이 파일보다 먼저 주소를 꽂는다
+
 ## 브랜치
 
 작업은 `claude/<주제>` 브랜치에서 한다. 요청받지 않으면 PR 을 만들지 않는다.

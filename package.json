@@ -1,0 +1,12 @@
+{
+  "name": "mori-ai-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI 조수 키우기 — 웹(web/) 정적 + /api/assist 함수 하나",
+  "scripts": {
+    "dev": "node server/server.js",
+    "verify": "node tools/verify.js && node tools/design-check.js && python3 tools/contrast.py && node tools/check-stems.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": { "undici": "^8.14.1" }
+}

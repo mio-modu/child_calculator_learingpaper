@@ -114,6 +114,14 @@ html:not(.js) [data-motion] {
 }
 .grow-burst { animation: grow-burst .62s var(--ease-pop) both; }
 
+/* 수첩에 방금 적힌 한 줄 — 왼쪽에서 밀려 들어온다.
+   scale 을 쓰지 않는다. 폭이 넓은 줄을 키우면 카드 밖으로 넘친다 */
+@keyframes note-in {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: none; }
+}
+.rec li.is-new { animation: note-in .5s var(--ease-pop) both; }
+
 /* --------------------------------------------------------------------------
    reduced-motion — 무한 루프 전부 off, 진입은 불투명도만
    -------------------------------------------------------------------------- */

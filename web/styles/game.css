@@ -495,3 +495,5 @@
   font-size: var(--text-meta); color: var(--muted); line-height: 1.6;
   padding-left: var(--s3); border-left: 3px solid #16324F;
 }
+/* 방금 적은 줄. 가로폭을 건드리지 않는다 — 폭이 늘면 카드 밖으로 삐져나간다 */
+[data-skin="game"] .rec li.is-new { color: var(--ink); border-left-color: var(--accent); }

@@ -66,8 +66,10 @@ web/            앱 본체 — 빌드 없음, 클래식 스크립트, file:// �
   data/         문항·성장·조립 조합·기획 블록
   js/screens/   화면 (multi 구성)
   styles/       tokens.css 하나 + 스킨별 game.css / guide.css
-server/         /api/assist — 키를 쥐고 있는 유일한 곳
+server/         /api/assist 의 본체 — 키를 쥐고 있는 유일한 곳
   lib/quota.js  두 겹 상한 · 급발진 차단
+api/assist.js   베르셀이 찾는 자리. 위 본체를 부르는 한 줄
+vercel.json     web/ 을 정적으로, api/ 를 함수 하나로
 design/         design-type 스킬이 뽑은 T11 · T19 원본 (명세)
 tools/          verify.js(완료 기준) · design-check.js(구도 실측) · contrast.py
 docs/           아래 문서들
@@ -92,6 +94,7 @@ node tools/check-stems.js   # 6장 말투 어미가 비문이 되지 않는지
 | [docs/DESIGN.md](docs/DESIGN.md) | T11 · T19 자기 검증 여섯 줄, 실측값 |
 | [docs/CONTENT_REVIEW.md](docs/CONTENT_REVIEW.md) | 문항 170개 사실 검수 기록 |
 | [docs/COST.md](docs/COST.md) | 돈이 새지 않게 막은 방법과 실제 단가 |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | 베르셀에 올리는 절차와 환경변수 |
 | [docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md) | 구글 플레이에 올리는 절차 |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 다음에 붙일 것 |
 | [server/README.md](server/README.md) | API 와 상한 |

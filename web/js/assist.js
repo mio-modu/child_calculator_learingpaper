@@ -8,6 +8,7 @@
 (function (w) {
   'use strict';
 
+  /* 기본은 같은 출처. 앱 빌드는 web/config.js 에서 절대 주소를 준다 */
   var ENDPOINT = (w.ASSIST_ENDPOINT || '/api/assist');
   var DEV_KEY = 'mori.device.v1';
 
