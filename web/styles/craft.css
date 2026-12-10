@@ -121,3 +121,20 @@ button[disabled] {
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: .01ms !important; }
 }
+
+/* --- 8. 누르는 것에서 글자가 잡히지 않는다 -------------------------------
+   아이는 답을 고를 때 손가락을 끌면서 누른다. 그러면 보기 글자가 파랗게
+   잡히고, 길게 누르면 복사 메뉴까지 뜬다. 고장 난 화면으로 읽힌다.
+   읽는 글(보호자 안내·소개)은 그대로 둔다 — 거기서는 복사가 쓸모 있다. */
+button,
+[data-skin="game"] .q,
+[data-skin="game"] .say,
+[data-skin="game"] .demo,
+[data-skin="game"] .steps,
+[data-skin="game"] .pips,
+[data-skin="game"] .verdict {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* 모바일 크롬·사파리가 누를 때 그리는 회색 네모를 끈다 — 우리 상태 표시와 겹친다 */
+html { -webkit-tap-highlight-color: transparent; }

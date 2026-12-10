@@ -12,6 +12,23 @@
   'use strict';
   var el = UI.el, esc = UI.esc;
 
+  /* --- 판정 한 줄 ---------------------------------------------------------
+     맞혔는지 틀렸는지 화면이 **말로** 알려 주지 않으면 아이는 모른다.
+     테두리 색이 바뀌는 것만으로는 "내가 맞혔다"가 되지 않는다.
+
+     오답에도 벌은 없다 — 말투만 다르고 잃는 것이 하나도 없다.
+     점수 차감·생명·되돌리기 없음(원칙 5)은 그대로다.
+
+     연속 정답은 **쌓일 때만** 보인다. 끊겨도 "끊겼다"고 말하지 않는다.
+     끊김을 알리는 순간 그게 벌이 된다. */
+  function verdict(correct, streak) {
+    var kids = [el('b', { text: correct ? '정답!' : '아쉬워. 이건 아니야' })];
+    if (correct && streak >= 2) {
+      kids.push(el('span', { class: 'verdict__combo', text: streak + '연속' }));
+    }
+    return el('p', { class: 'verdict ' + (correct ? 'is-ok' : 'is-no') }, kids);
+  }
+
   function moriSay(stage, text) {
     return el('div', { class: 'say' }, [
       el('div', { html: Art.face(stage) }),
@@ -61,6 +78,7 @@
           if (x.idx === q.answer) x.b.classList.add('is-right');
         });
         if (!correct) b.classList.add('is-wrong');
+        wrap.appendChild(verdict(correct, correct ? (o.streak | 0) + 1 : 0));
         wrap.appendChild(moriSay(o.stage, q.why));
         if (o.fast) {
           w.setTimeout(function () { o.onDone(correct); }, 1500);
@@ -95,6 +113,7 @@
           if (x.p.bad) x.b.classList.add('is-right');
         });
         if (!correct) b.classList.add('is-wrong');
+        wrap.appendChild(verdict(correct, correct ? (o.streak | 0) + 1 : 0));
         wrap.appendChild(moriSay(o.stage, q.why));
         if (o.fast) w.setTimeout(function () { o.onDone(correct); }, 1600);
         else wrap.appendChild(nextBar('다음', function () { o.onDone(correct); }));
@@ -170,6 +189,7 @@
       for (var i = 0; i < rows.length; i++) {
         rows[i].classList.add(picked[i] === i ? 'is-right' : 'is-wrong');
       }
+      wrap.appendChild(verdict(correct, correct ? (o.streak | 0) + 1 : 0));
       if (!correct) {
         wrap.appendChild(el('div', { class: 'card' }, [
           el('p', { class: 't-meta', text: '바른 순서' }),
@@ -188,6 +208,19 @@
     return wrap;
   }
 
+  /* --- 성적에 따른 한 줄 ---------------------------------------------------
+     맨 아래 칸도 "분발해"가 아니다. 이 게임에는 벌이 없고,
+     틀린 문제는 며칠 뒤에 복습 큐로 **다시 온다**. 그러니 아직 끝이 아니라고 말한다. */
+  function grade(ok, total) {
+    if (!total) return '';
+    var r = ok / total;
+    if (r === 1)    return ok + '개 다 맞혔어. 대단한데!';
+    if (r >= 0.75)  return '잘했어. ' + ok + '개 맞혔어.';
+    if (r >= 0.5)   return ok + '개 맞혔어. 반은 넘었다.';
+    if (r > 0)      return ok + '개 맞혔어. 틀린 건 다시 보면 돼.';
+    return '이번엔 다 놓쳤네. 다시 보면 돼 — 잃은 건 없어.';
+  }
+
   function render(q, o) {
     o = o || {};
     o.stage = o.stage == null ? (State.get().stage | 0) : o.stage;
@@ -197,5 +230,5 @@
     return el('p', { text: '아직 준비되지 않은 문항이야.' });
   }
 
-  w.Quiz = { render: render };
+  w.Quiz = { grade: grade, render: render };
 })(window);

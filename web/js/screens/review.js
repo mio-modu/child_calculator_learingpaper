@@ -55,9 +55,10 @@
     root.appendChild(b2);
     b2.appendChild(Quiz.render(found.q, {
       stage: State.get().stage,
+      streak: R.streak,
       onDone: function (correct) {
         State.answer(found.ch, item.qid, correct);
-        if (correct) R.ok++; else R.no++;
+        if (correct) { R.ok++; R.streak = (R.streak | 0) + 1; } else { R.no++; R.streak = 0; }
         R.i++;
         paint();
       }
@@ -84,7 +85,7 @@
         ]));
         return node;
       }
-      R = { list: due.slice(0, 10), i: 0, ok: 0, no: 0, node: node };
+      R = { list: due.slice(0, 10), i: 0, ok: 0, no: 0, streak: 0, node: node };
       paint();
       return node;
     }

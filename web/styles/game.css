@@ -497,3 +497,28 @@
 }
 /* 방금 적은 줄. 가로폭을 건드리지 않는다 — 폭이 늘면 카드 밖으로 삐져나간다 */
 [data-skin="game"] .rec li.is-new { color: var(--ink); border-left-color: var(--accent); }
+
+/* --- 판정 한 줄 ----------------------------------------------------------
+   맞혔는지 틀렸는지 말로 알려 준다. 틀린 쪽도 붉게 경고하지 않는다 —
+   accent2(장미색)는 "틀렸다"가 아니라 "여기를 보라"는 뜻으로만 쓴다.
+   레이어를 새로 만들지 않는다. 깊이는 2겹 그대로고 색 대비로만 나눈다. */
+[data-skin="game"] .verdict {
+  display: flex; align-items: center; gap: var(--s2);
+  font-size: var(--text-lg); font-weight: var(--w-bold);
+  font-family: var(--font-display);
+  margin: 0;
+}
+[data-skin="game"] .verdict.is-ok b { color: var(--accent); }
+[data-skin="game"] .verdict.is-no b { color: var(--muted); }
+[data-skin="game"] .verdict__combo {
+  font-size: var(--text-meta); font-weight: var(--w-mid);
+  font-family: var(--font-body);
+  color: var(--bg); background: var(--accent);
+  padding: 2px var(--s2); border-radius: var(--r-badge);
+}
+
+/* 마디 끝에서 성적에 따라 달라지는 한 줄 */
+[data-skin="game"] .grade {
+  font-family: var(--font-display); font-weight: var(--w-bold);
+  font-size: var(--text-lg); color: var(--ink); margin: 0;
+}

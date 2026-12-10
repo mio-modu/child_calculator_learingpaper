@@ -78,7 +78,7 @@
     box.appendChild(el('div', { class: 'btn-zone' }, [
       el('button', {
         class: 'btn btn--block', type: 'button',
-        onclick: function () { S.phase = 'quiz'; S.qi = 0; S.ok = 0; S.no = 0; render(); }
+        onclick: function () { S.phase = 'quiz'; S.qi = 0; S.ok = 0; S.no = 0; S.streak = 0; render(); }
       }, ['문제 풀기 (' + step.qids.length + '개)'])
     ]));
     return root;
@@ -90,14 +90,17 @@
     var qid = step.qids[S.qi];
     var q = ch.questions[qid];
     var root = el('div', {});
-    root.appendChild(head(ch, '마디 ' + (idx + 1) + ' · 문제 ' + (S.qi + 1) + '/' + step.qids.length));
+    /* 맞힌 개수를 상시 보여 준다. 끝나고서야 알려 주면 푸는 동안은 깜깜하다 */
+    root.appendChild(head(ch, '마디 ' + (idx + 1) + ' · 문제 ' + (S.qi + 1) + '/' + step.qids.length +
+      ' · 맞힌 개수 ' + S.ok));
     var box = body(root);
     box.appendChild(stepsBar(ch, idx));
     box.appendChild(Quiz.render(q, {
       stage: State.get().stage,
+      streak: S.streak,
       onDone: function (correct) {
         State.answer(ch.no, qid, correct);
-        if (correct) S.ok++; else S.no++;
+        if (correct) { S.ok++; S.streak++; } else { S.no++; S.streak = 0; }
         S.qi++;
         if (S.qi >= step.qids.length) { S.phase = 'stepdone'; }
         render();
@@ -150,7 +153,12 @@
     box.appendChild(noteBook(ch, step.id));
 
     /* 점수는 작게 둔다. 이 화면의 주인공은 수첩이지 채점표가 아니다.
-       '다시 볼 문제 3개' 가 제목만 한 크기로 뜨면, 벌이 없다고 해 놓고 벌처럼 읽힌다 */
+       '다시 볼 문제 3개' 가 제목만 한 크기로 뜨면, 벌이 없다고 해 놓고 벌처럼 읽힌다.
+
+       대신 **말 한 줄은 성적에 따라 달라진다.** 네 문제를 다 맞힌 아이와
+       한 문제를 맞힌 아이에게 같은 문장을 주면 둘 다 아무 말도 못 들은 것이 된다.
+       낮은 쪽도 "분발해"가 아니라 "다시 볼 수 있어"다 — 벌이 아니라 다음 차례다. */
+    box.appendChild(el('p', { class: 'grade', text: Quiz.grade(S.ok, S.ok + S.no) }));
     box.appendChild(el('p', { class: 't-meta', text: '맞힌 문제 ' + S.ok + '개' +
       (S.no > 0 ? ' · 다시 볼 문제 ' + S.no + '개 — 며칠 뒤에 다시 낼게. 그냥 넘어가도 돼.' : '') }));
     box.appendChild(el('div', { class: 'btn-zone' }, [

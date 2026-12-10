@@ -50,10 +50,11 @@
     root.appendChild(Quiz.render(q, {
       stage: State.get().stage,
       fast: true,
+      streak: T.streak,
       onDone: function (correct) {
         if (T.phase !== 'play') return;
         State.answer(T.ch.no, qid, correct);
-        if (correct) T.ok++;
+        if (correct) { T.ok++; T.streak++; } else { T.streak = 0; }
         T.qi++;
         if (T.qi >= T.ch.boss.qids.length) finish();
         else paintQuestion();
@@ -125,7 +126,7 @@
       stop();
       State.bossTry(no);
       T = { ch: ch, total: ch.boss.timeSec, left: ch.boss.timeSec,
-            qi: 0, ok: 0, timer: null, phase: 'play', node: node };
+            qi: 0, ok: 0, streak: 0, timer: null, phase: 'play', node: node };
       T.timer = w.setInterval(tick, 1000);
       paintQuestion();
       return node;
