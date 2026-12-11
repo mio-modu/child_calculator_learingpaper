@@ -11,8 +11,8 @@
 ## 고치기 전에 확인하는 것
 
 ```bash
-node server/server.js &
-LIMIT_GLOBAL_DAILY=0 PORT=8788 node server/server.js &
+GEMINI_API_KEY=... node server/server.js &
+GEMINI_API_KEY=... LIMIT_GLOBAL_DAILY=0 PORT=8788 node server/server.js &
 node tools/verify.js        # 완료 기준 + 8장 + 수첩 → 28/28 이어야 한다
 node tools/design-check.js  # 유형 구도·깊이 → 21/21 이어야 한다
 python3 tools/contrast.py   # 대비 4.5
@@ -20,6 +20,9 @@ node tools/check-stems.js   # 6장 어미
 ```
 
 **이 네 가지가 통과하지 않으면 끝난 게 아니다.** 통과한다고 말하기 전에 실제로 돌린다.
+
+키 없이 돌리면 `verify.js` 5.2 와 0 번이 `no_key` 503 으로 떨어진다 — **코드가 깨진 게 아니다.**
+서버를 띄우는 줄에 키를 같이 준다. 셸 상태는 다음 명령으로 넘어가지 않는다.
 
 ## 절대 하지 않는 것
 
@@ -205,6 +208,9 @@ App.register('이름', { skin: 'game' | 'guide', title: '…', view: function (p
 - **`UPSTASH_REDIS_REST_URL`·`_TOKEN` 없이 운영에 올리지 않는다.**
   서버리스는 요청마다 다른 인스턴스라 메모리로 세면 전체 하루 상한이 인스턴스 수만큼 늘어난다.
   안 붙어도 서버는 멀쩡히 뜨므로 `node tools/check-store.js` 로 **눌러서** 확인한다
+- **올린 뒤에는 `node tools/check-live.js <주소>` 로 눌러 본다.** `curl` 은 베르셀 봇 차단에
+  403 으로 막혀서 고장과 구별이 안 된다. 게임이 돌아가는 것만으로는 `store=memory` 와
+  `vercel.json` 미적용이 안 걸린다 — 둘 다 이 검사가 잡는다
 - 주소는 `web/config.js` 한 줄이다. 웹은 비우고 앱 빌드만 절대 주소를 넣는다.
   **덮어쓰지 않는다** (`w.ASSIST_ENDPOINT || ''`) — `verify.js` 가 이 파일보다 먼저 주소를 꽂는다
 

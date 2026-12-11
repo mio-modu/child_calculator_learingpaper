@@ -94,6 +94,18 @@ UPSTASH_REDIS_REST_URL=... UPSTASH_REDIS_REST_TOKEN=... node tools/check-store.j
 
 ## 3. 올린 뒤 확인하는 것
 
+**한 줄이면 된다.** 올릴 때마다 이것부터 돌린다.
+
+```bash
+node tools/check-live.js https://<도메인>
+```
+
+막는 것 여섯 가지(첫 화면·1장 문항·보너스 시간·콘솔 오류·함수·공유 저장소)를
+실제 브라우저로 눌러 보고, `vercel.json` 이 읽혔는지도 같이 알려 준다.
+하나라도 못 지나면 **끝난 게 아니다.**
+
+손으로 재야 할 때는 아래를 쓴다.
+
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' https://<도메인>/
 ```
@@ -126,10 +138,38 @@ curl -s https://<도메인>/api/assist -X POST -H 'content-type: application/jso
 
 정적 파일(`.css`, `.js`)은 차단되지 않아서, 그쪽이 200 이면 배포 자체는 올라간 것이다.
 
+### vercel.json 이 읽히지 않는 배포가 있다
+
+올려 놓은 주소가 **게임은 멀쩡히 돌아가는데** 이 둘이 같이 비는 일이 있었다.
+
+- `/landing` 이 404 (`/landing/index.html` 만 열린다)
+- 응답에 `x-content-type-options` · `referrer-policy` 가 없다
+
+둘 다 `vercel.json` 에서 나오는 것이라, **하나가 비면 둘이 같이 빈다.**
+빠진 건 파일이 아니라 `vercel.json` 자체다 — 그 배포가 저장소 뿌리의 그 파일을
+읽지 않은 것이다. 프로젝트 Settings → General → **Root Directory** 가 비어 있는지 본다.
+`web` 이 박혀 있으면 베르셀은 `web/vercel.json` 을 찾고, 그건 없다.
+
+`node tools/check-live.js` 가 이 둘을 묶어서 알려 준다. 게임이 돌아간다는 것만으로는
+안 걸리는 종류라서, 눌러 보지 않으면 모른다.
+
+### 환경변수는 넣은 뒤의 배포에만 들어간다
+
+`store` 가 `memory` 로 나오는 가장 흔한 이유다. 변수를 넣는 것만으로는
+**이미 올라가 있는 배포가 바뀌지 않는다.** 넣은 뒤에 Deployments → 맨 위 → **Redeploy**
+를 한 번 눌러야 그 배포가 변수를 들고 다시 만들어진다.
+
+Production · Preview 칸이 따로인 것도 같이 본다. Production 에만 넣고 Preview 에서
+확인하면 계속 `memory` 로 보인다.
+
 ### 주소를 바꿀 때
 
-`.vercel.app` 주소는 **프로젝트 이름을 따라간다.** Settings → General → Project Name
-한 곳만 바꾸면 끝이고, 다시 배포하지 않아도 된다.
+프로젝트 이름을 바꿔도 **`<새이름>.vercel.app` 이 저절로 따라오지는 않았다.**
+이름만 바꾸고 그 주소를 열었더니 `404 DEPLOYMENT_NOT_FOUND` 였고,
+프로젝트의 Domains 칸에는 엉뚱하게 늘어난 이름(`...-eight.vercel.app`)이 있었다.
+
+주소는 **Settings → Domains → Add Domain** 에서 `<원하는이름>.vercel.app` 을
+전부 적어 넣어야 붙는다. 붙인 뒤 `node tools/check-live.js <새주소>` 로 눌러 본다.
 
 - **저장소에는 배포 주소가 한 군데도 없다.** 이름을 바꿔도 고칠 코드가 없다 —
   주소가 필요한 자리는 `web/config.js` 한 줄뿐이고, 웹에서는 비워 둔다
